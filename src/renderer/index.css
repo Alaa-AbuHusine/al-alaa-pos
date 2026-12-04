@@ -1,0 +1,245 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --header-bg: #0F172A;      /* Deep Navy Slate Header */
+  --primary: #1D4ED8;        /* Blue - Buttons & active highlights */
+  --primary-hover: #1E40AF;
+  --accent: #F97316;         /* Orange - Exchange */
+  --accent-hover: #EA580C;
+  --success: #059669;        /* Emerald Green - Checkout & Payment */
+  --success-hover: #047857;
+  --warning: #F59E0B;
+  --danger: #EF4444;         /* Red - Void & Return/Delete */
+  --danger-hover: #DC2626;
+  --bg: #F1F5F9;             /* Soft Neutral Slate Background */
+  --card-bg: #FFFFFF;        /* Cards & Modals */
+  --text-primary: #0F172A;   /* Main text */
+  --text-secondary: #64748B; /* Secondary text */
+  --border: #CBD5E1;         /* Distinct clean border */
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  input, textarea, select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}
+
+/* Custom Scrollbar for POS */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Smooth Micro-Interactions & Animation Keyframes */
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-24px) scale(1.06);
+  }
+}
+
+@keyframes float-reverse {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(22px) scale(0.96);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.14;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.28;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes fade-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 11s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 13s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 9s ease-in-out infinite;
+}
+
+.animate-fade-scale {
+  animation: fade-scale-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-up-1 {
+  animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+
+.animate-fade-up-2 {
+  animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+
+.animate-fade-up-3 {
+  animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+}
+
+.animate-fade-up-4 {
+  animation: fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.30s both;
+}
+
+/* Continuous Subtle Vertical Floating Bobbing for Feature Badges */
+@keyframes badge-float-1 {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes badge-float-2 {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes badge-float-3 {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-badge-float-1 {
+  animation: badge-float-1 3.8s ease-in-out infinite;
+}
+
+.animate-badge-float-2 {
+  animation: badge-float-2 4.4s ease-in-out infinite 0.7s;
+}
+
+.animate-badge-float-3 {
+  animation: badge-float-3 4.0s ease-in-out infinite 1.4s;
+}
+
+/* Thermal Receipt Printable Styles for 58mm Roll (PT-210 / POS-58) */
+@media print {
+  @page {
+    size: 58mm auto;
+    margin: 0mm !important;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    width: 58mm !important;
+    max-width: 58mm !important;
+    color: #000000 !important;
+    height: auto !important;
+    font-family: 'Tahoma', 'Arial', sans-serif !important;
+    font-size: 10px !important;
+    font-weight: bold !important;
+    overflow-x: hidden !important;
+    direction: rtl !important;
+    text-align: right !important;
+  }
+
+  /* Hide app navigation and modals */
+  body * {
+    visibility: hidden;
+  }
+
+  #receipt-print-area,
+  #receipt-print-area * {
+    visibility: visible !important;
+  }
+
+  #receipt-print-area {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: 48mm !important;
+    max-width: 48mm !important;
+    margin: 0 auto !important;
+    padding: 1mm !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: hidden !important;
+    overflow-x: hidden !important;
+  }
+}

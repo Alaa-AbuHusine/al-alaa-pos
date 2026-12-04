@@ -1,0 +1,40 @@
+appId: com.alaapos.system
+productName: Al-Alaa POS System
+copyright: Copyright © 2026 Al-Ala'a POS System. All rights reserved. | Developed by Ala'a Hakim
+
+directories:
+  output: release
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+  - node_modules/sql.js/**/*
+
+extraResources:
+  - from: "node_modules/sql.js/dist/sql-wasm.wasm"
+    to: "sql-wasm.wasm"
+
+win:
+  signAndEditExecutable: false
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+    - target: dir
+      arch:
+        - x64
+  artifactName: "Al-Alaa-POS-Setup-${version}.${ext}"
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: "Al-Alaa POS"
+
+portable:
+  artifactName: "Al-Alaa-POS-Portable-${version}.exe"
