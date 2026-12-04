@@ -8,7 +8,7 @@
 
 Built with Electron · React · TypeScript · SQLite
 
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](https://github.com/Alaa-AbuHusine/al-alaa-pos/actions/workflows/ci.yml/badge.svg)](https://github.com/Alaa-AbuHusine/al-alaa-pos/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Electron](https://img.shields.io/badge/Electron-34-47848F?logo=electron&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
@@ -16,7 +16,9 @@ Built with Electron · React · TypeScript · SQLite
 ![SQLite](https://img.shields.io/badge/SQLite-sql.js-003B57?logo=sqlite&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-48%20passing-brightgreen)
 
+<!-- Add docs/screenshots/pos.png, then uncomment:
 <img src="docs/screenshots/pos.png" alt="Cashier screen" width="900" />
+-->
 
 </div>
 
@@ -62,6 +64,8 @@ Currency, tax rate, store details and receipt text are configurable from the Set
 - Audit log for sensitive actions (voids, price changes, stock adjustments)
 - One-click database backup and safe restore with schema verification
 
+<!-- Screenshots: add the images listed in docs/screenshots/README.md, then uncomment this section.
+
 ## Screenshots
 
 | Login | Cashier | Payment |
@@ -69,6 +73,8 @@ Currency, tax rate, store details and receipt text are configurable from the Set
 | ![Login](docs/screenshots/login.png) | ![POS](docs/screenshots/pos.png) | ![Payment](docs/screenshots/payment.png) |
 | **Products** | **Customers** | **Reports** |
 | ![Products](docs/screenshots/products.png) | ![Customers](docs/screenshots/customers.png) | ![Reports](docs/screenshots/reports.png) |
+
+-->
 
 ## Tech stack
 
@@ -105,8 +111,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
 **Requirements:** Node.js 18+ and npm. The desktop build targets Windows 10/11.
 
 ```bash
-git clone https://github.com/OWNER/REPO.git
-cd REPO
+git clone https://github.com/Alaa-AbuHusine/al-alaa-pos.git
+cd al-alaa-pos
 npm install
 ```
 
@@ -168,7 +174,7 @@ Released under the [MIT License](LICENSE).
 
 ## Author
 
-**Ala'a Hakim**: [LinkedIn](https://www.linkedin.com/in/YOUR-PROFILE) · [GitHub](https://github.com/OWNER)
+**Ala'a Hakim**: [GitHub](https://github.com/Alaa-AbuHusine)
 
 ---
 
