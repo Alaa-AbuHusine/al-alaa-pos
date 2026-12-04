@@ -25,6 +25,13 @@ import { PrinterService } from './services/printerService';
 import { BackupService } from './services/backupService';
 import { registerIpcHandlers } from './ipc/registerHandlers';
 
+// Keep the development data folder stable (%APPDATA%/pos-system) even though the
+// package was renamed, so existing local data is not "lost" in a new folder.
+// The packaged app uses electron-builder's productName folder, as before.
+if (!app.isPackaged) {
+  app.setPath('userData', path.join(app.getPath('appData'), 'pos-system'));
+}
+
 let mainWindow: BrowserWindow | null = null;
 let ipcRegistered = false;
 /** True when the real database failed to open and the user chose to continue in memory. */
