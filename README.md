@@ -16,9 +16,7 @@ Built with Electron · React · TypeScript · SQLite
 ![SQLite](https://img.shields.io/badge/SQLite-sql.js-003B57?logo=sqlite&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-48%20passing-brightgreen)
 
-<!-- Add docs/screenshots/pos.png, then uncomment:
-<img src="docs/screenshots/pos.png" alt="Cashier screen" width="900" />
--->
+<img src="docs/screenshots/pos.png" alt="Al-Alaa POS cashier screen" width="900" />
 
 </div>
 
@@ -64,17 +62,11 @@ Currency, tax rate, store details and receipt text are configurable from the Set
 - Audit log for sensitive actions (voids, price changes, stock adjustments)
 - One-click database backup and safe restore with schema verification
 
-<!-- Screenshots: add the images listed in docs/screenshots/README.md, then uncomment this section.
-
 ## Screenshots
 
-| Login | Cashier | Payment |
-| :---: | :---: | :---: |
-| ![Login](docs/screenshots/login.png) | ![POS](docs/screenshots/pos.png) | ![Payment](docs/screenshots/payment.png) |
-| **Products** | **Customers** | **Reports** |
-| ![Products](docs/screenshots/products.png) | ![Customers](docs/screenshots/customers.png) | ![Reports](docs/screenshots/reports.png) |
-
--->
+| Login | Products (with back-office sidebar) |
+| :---: | :---: |
+| ![Login screen](docs/screenshots/login.png) | ![Products page](docs/screenshots/products.png) |
 
 ## Tech stack
 
