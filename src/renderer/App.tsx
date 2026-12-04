@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { useAuthStore } from './stores/authStore';
 import { useSettingsStore } from './stores/settingsStore';
-import { useUiStore, PageRoute } from './stores/uiStore';
-import { PERMISSIONS } from '../shared/constants/permissions';
+import { useUiStore } from './stores/uiStore';
+import { ROUTE_PERMISSIONS } from './navigation';
 import { LoginPage } from './pages/LoginPage';
 import { MainLayout } from './layouts/MainLayout';
 import { PosPage } from './pages/PosPage';
@@ -15,16 +15,6 @@ import { UsersPage } from './pages/UsersPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { AccessDeniedPage } from './pages/AccessDeniedPage';
 import { ToastContainer } from './components/common/ToastContainer';
-
-const ROUTE_PERMISSIONS: Partial<Record<PageRoute, string>> = {
-  products: PERMISSIONS.PRODUCTS_VIEW,
-  inventory: PERMISSIONS.INVENTORY_VIEW,
-  sales: PERMISSIONS.SALES_VIEW,
-  customers: PERMISSIONS.CUSTOMERS_VIEW,
-  reports: PERMISSIONS.REPORTS_VIEW,
-  users: PERMISSIONS.USERS_VIEW,
-  settings: PERMISSIONS.SETTINGS_VIEW,
-};
 
 export const App: React.FC = () => {
   const { isAuthenticated, isLoading, checkSession, hasPermission } = useAuthStore();

@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { useTranslation } from '../../i18n';
 import { usePosCartStore } from '../../stores/posCartStore';
 import { useSettingsStore } from '../../stores/settingsStore';
-import { useUiStore } from '../../stores/uiStore';
+import { useUiStore, PageRoute } from '../../stores/uiStore';
+import { useAuthStore } from '../../stores/authStore';
+import { ROUTE_PERMISSIONS } from '../../navigation';
 import { Button } from '../common/Button';
 import {
   CreditCard,
@@ -56,6 +58,12 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
   const { items, heldSales, getTotals, exchangeInvoiceNumber } = usePosCartStore();
   const { settings } = useSettingsStore();
   const { setCurrentRoute } = useUiStore();
+  const { hasPermission } = useAuthStore();
+  // Hide shortcuts to pages the current user is not allowed to open.
+  const canOpen = (route: PageRoute) => {
+    const permission = ROUTE_PERMISSIONS[route];
+    return !permission || hasPermission(permission);
+  };
 
   const [activeTab, setActiveTab] = useState<ActionTab>('main');
 
@@ -137,11 +145,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                     ? 'bg-amber-50 hover:bg-amber-100/80 border-amber-300 text-amber-900'
                     : 'bg-white hover:bg-blue-50 border-slate-200 hover:border-blue-300 text-slate-800 hover:text-blue-700'
                 }`}
-                title={
-                  !isCartEmpty
-                    ? 'وضع الفاتورة الحالية في الانتظار (F8)'
-                    : 'استرجاع فواتير الانتظار (F8)'
-                }
+                title={!isCartEmpty ? 'وضع الفاتورة الحالية في الانتظار (F8)' : 'استرجاع فواتير الانتظار (F8)'}
               >
                 {heldSales.length > 0 && (
                   <span className="absolute -top-1 -right-1 bg-amber-500 text-slate-950 font-mono text-[9px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-xs border-2 border-white animate-pulse z-10">
@@ -179,7 +183,9 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                 }`}
                 title="استبدال مادة (F10)"
               >
-                <ArrowLeftRight className={`w-4.5 h-4.5 group-hover:scale-110 transition-transform ${isExchange ? 'text-white' : 'text-[#F97316]'}`} />
+                <ArrowLeftRight
+                  className={`w-4.5 h-4.5 group-hover:scale-110 transition-transform ${isExchange ? 'text-white' : 'text-[#F97316]'}`}
+                />
                 <span className="text-[10.5px] leading-tight font-bold">استبدال (F10)</span>
               </button>
 
@@ -211,87 +217,103 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
           {activeTab === 'other' && (
             <div className="grid grid-cols-3 gap-1.5 animate-in fade-in duration-150">
               {/* 1. إدارة المنتجات */}
-              <button
-                type="button"
-                onClick={() => setCurrentRoute('products')}
-                className="flex flex-col items-center justify-center p-2 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-xs font-bold text-slate-800 hover:text-blue-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
-              >
-                <Package className="w-4.5 h-4.5 text-blue-600 group-hover:scale-110 transition-transform" />
-                <span className="text-[10.5px] leading-tight font-bold">المنتجات</span>
-              </button>
+              {canOpen('products') && (
+                <button
+                  type="button"
+                  onClick={() => setCurrentRoute('products')}
+                  className="flex flex-col items-center justify-center p-2 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-xs font-bold text-slate-800 hover:text-blue-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
+                >
+                  <Package className="w-4.5 h-4.5 text-blue-600 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10.5px] leading-tight font-bold">المنتجات</span>
+                </button>
+              )}
 
               {/* 2. المخزون والكميات */}
-              <button
-                type="button"
-                onClick={() => setCurrentRoute('inventory')}
-                className="flex flex-col items-center justify-center p-2 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-xl text-xs font-bold text-slate-800 hover:text-amber-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
-              >
-                <Boxes className="w-4.5 h-4.5 text-amber-600 group-hover:scale-110 transition-transform" />
-                <span className="text-[10.5px] leading-tight font-bold">المخزون</span>
-              </button>
+              {canOpen('inventory') && (
+                <button
+                  type="button"
+                  onClick={() => setCurrentRoute('inventory')}
+                  className="flex flex-col items-center justify-center p-2 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-xl text-xs font-bold text-slate-800 hover:text-amber-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
+                >
+                  <Boxes className="w-4.5 h-4.5 text-amber-600 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10.5px] leading-tight font-bold">المخزون</span>
+                </button>
+              )}
 
               {/* 3. سجل المبيعات */}
-              <button
-                type="button"
-                onClick={() => setCurrentRoute('sales')}
-                className="flex flex-col items-center justify-center p-2 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-xs font-bold text-slate-800 hover:text-emerald-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
-              >
-                <Receipt className="w-4.5 h-4.5 text-emerald-600 group-hover:scale-110 transition-transform" />
-                <span className="text-[10.5px] leading-tight font-bold">المبيعات</span>
-              </button>
+              {canOpen('sales') && (
+                <button
+                  type="button"
+                  onClick={() => setCurrentRoute('sales')}
+                  className="flex flex-col items-center justify-center p-2 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-xs font-bold text-slate-800 hover:text-emerald-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
+                >
+                  <Receipt className="w-4.5 h-4.5 text-emerald-600 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10.5px] leading-tight font-bold">المبيعات</span>
+                </button>
+              )}
 
               {/* 4. حسابات العملاء والديون */}
-              <button
-                type="button"
-                onClick={() => setCurrentRoute('customers')}
-                className="flex flex-col items-center justify-center p-2 bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-300 rounded-xl text-xs font-bold text-slate-800 hover:text-purple-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
-              >
-                <UserCheck className="w-4.5 h-4.5 text-purple-600 group-hover:scale-110 transition-transform" />
-                <span className="text-[10.5px] leading-tight font-bold">العملاء والديون</span>
-              </button>
+              {canOpen('customers') && (
+                <button
+                  type="button"
+                  onClick={() => setCurrentRoute('customers')}
+                  className="flex flex-col items-center justify-center p-2 bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-300 rounded-xl text-xs font-bold text-slate-800 hover:text-purple-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
+                >
+                  <UserCheck className="w-4.5 h-4.5 text-purple-600 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10.5px] leading-tight font-bold">العملاء والديون</span>
+                </button>
+              )}
 
               {/* 5. المستخدمين والصلاحيات */}
-              <button
-                type="button"
-                onClick={() => setCurrentRoute('users')}
-                className="flex flex-col items-center justify-center p-2 bg-white hover:bg-cyan-50 border border-slate-200 hover:border-cyan-300 rounded-xl text-xs font-bold text-slate-800 hover:text-cyan-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
-              >
-                <Users className="w-4.5 h-4.5 text-cyan-600 group-hover:scale-110 transition-transform" />
-                <span className="text-[10.5px] leading-tight font-bold">المستخدمين</span>
-              </button>
+              {canOpen('users') && (
+                <button
+                  type="button"
+                  onClick={() => setCurrentRoute('users')}
+                  className="flex flex-col items-center justify-center p-2 bg-white hover:bg-cyan-50 border border-slate-200 hover:border-cyan-300 rounded-xl text-xs font-bold text-slate-800 hover:text-cyan-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
+                >
+                  <Users className="w-4.5 h-4.5 text-cyan-600 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10.5px] leading-tight font-bold">المستخدمين</span>
+                </button>
+              )}
 
               {/* 6. إعدادات النظام */}
-              <button
-                type="button"
-                onClick={() => setCurrentRoute('settings')}
-                className="flex flex-col items-center justify-center p-2 bg-white hover:bg-slate-100 border border-slate-200 hover:border-slate-400 rounded-xl text-xs font-bold text-slate-800 hover:text-slate-900 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
-              >
-                <Settings className="w-4.5 h-4.5 text-slate-600 group-hover:scale-110 transition-transform" />
-                <span className="text-[10.5px] leading-tight font-bold">الإعدادات</span>
-              </button>
+              {canOpen('settings') && (
+                <button
+                  type="button"
+                  onClick={() => setCurrentRoute('settings')}
+                  className="flex flex-col items-center justify-center p-2 bg-white hover:bg-slate-100 border border-slate-200 hover:border-slate-400 rounded-xl text-xs font-bold text-slate-800 hover:text-slate-900 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
+                >
+                  <Settings className="w-4.5 h-4.5 text-slate-600 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10.5px] leading-tight font-bold">الإعدادات</span>
+                </button>
+              )}
             </div>
           )}
 
           {/* TAB 3: تقارير (Reports Navigation) */}
           {activeTab === 'reports' && (
             <div className="grid grid-cols-2 gap-2 animate-in fade-in duration-150">
-              <button
-                type="button"
-                onClick={() => setCurrentRoute('reports')}
-                className="flex flex-col items-center justify-center p-3 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-xs font-bold text-slate-800 hover:text-blue-700 transition-all shadow-2xs active:scale-95 gap-1.5 group cursor-pointer"
-              >
-                <BarChart3 className="w-5 h-5 text-blue-600 group-hover:scale-110 transition-transform" />
-                <span className="text-xs leading-tight font-bold">التقارير والمؤشرات</span>
-              </button>
+              {canOpen('reports') && (
+                <button
+                  type="button"
+                  onClick={() => setCurrentRoute('reports')}
+                  className="flex flex-col items-center justify-center p-3 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-xs font-bold text-slate-800 hover:text-blue-700 transition-all shadow-2xs active:scale-95 gap-1.5 group cursor-pointer"
+                >
+                  <BarChart3 className="w-5 h-5 text-blue-600 group-hover:scale-110 transition-transform" />
+                  <span className="text-xs leading-tight font-bold">التقارير والمؤشرات</span>
+                </button>
+              )}
 
-              <button
-                type="button"
-                onClick={() => setCurrentRoute('reports')}
-                className="flex flex-col items-center justify-center p-3 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-xs font-bold text-slate-800 hover:text-emerald-700 transition-all shadow-2xs active:scale-95 gap-1.5 group cursor-pointer"
-              >
-                <TrendingUp className="w-5 h-5 text-emerald-600 group-hover:scale-110 transition-transform" />
-                <span className="text-xs leading-tight font-bold">تقرير حركة المبيعات</span>
-              </button>
+              {canOpen('reports') && (
+                <button
+                  type="button"
+                  onClick={() => setCurrentRoute('reports')}
+                  className="flex flex-col items-center justify-center p-3 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-xs font-bold text-slate-800 hover:text-emerald-700 transition-all shadow-2xs active:scale-95 gap-1.5 group cursor-pointer"
+                >
+                  <TrendingUp className="w-5 h-5 text-emerald-600 group-hover:scale-110 transition-transform" />
+                  <span className="text-xs leading-tight font-bold">تقرير حركة المبيعات</span>
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -339,9 +361,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
       {/* ========================================================================= */}
       <div className="bg-white rounded-2xl p-4 border border-slate-300 shadow-sm flex flex-col gap-3 shrink-0">
         <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">
-            {t('summary_title')}
-          </h3>
+          <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">{t('summary_title')}</h3>
           {isExchange ? (
             <span className="text-[10.5px] font-bold text-orange-900 bg-orange-100 px-2.5 py-0.5 rounded-full border border-orange-200 flex items-center gap-1">
               <Receipt className="w-3 h-3 text-[#F97316]" />
@@ -426,24 +446,18 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
             isNegativeExchangeBlocked
               ? 'bg-rose-950 text-white border-2 border-rose-500/40'
               : hasReturns && netBalance >= 0
-              ? 'bg-emerald-950 text-white border-2 border-emerald-500/40'
-              : 'bg-slate-900 text-white'
+                ? 'bg-emerald-950 text-white border-2 border-emerald-500/40'
+                : 'bg-slate-900 text-white'
           }`}
         >
           <div className="flex justify-between items-center">
             <span className="text-[11px] uppercase tracking-wider text-slate-300 font-bold">
-              {hasReturns
-                ? netBalance >= 0
-                  ? t('net_balance_due')
-                  : t('surplus_remaining_credit')
-                : t('grand_total')}
+              {hasReturns ? (netBalance >= 0 ? t('net_balance_due') : t('surplus_remaining_credit')) : t('grand_total')}
             </span>
             {hasReturns && (
               <span
                 className={`text-[9px] font-bold px-2 py-0.5 rounded-md ${
-                  netBalance >= 0
-                    ? 'bg-emerald-400/20 text-emerald-300'
-                    : 'bg-amber-400/20 text-amber-300'
+                  netBalance >= 0 ? 'bg-emerald-400/20 text-emerald-300' : 'bg-amber-400/20 text-amber-300'
                 }`}
               >
                 {netBalance >= 0 ? 'مطلوب دفعه' : 'رصيد دائن متبقي'}

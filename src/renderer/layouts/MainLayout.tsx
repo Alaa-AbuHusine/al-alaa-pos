@@ -3,7 +3,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUiStore } from '../stores/uiStore';
 import { useTranslation } from '../i18n';
-import { ArrowRight, ShoppingCart } from 'lucide-react';
+import { Sidebar } from '../components/layout/Sidebar';
 import storeLogo from '../assets/logo.png';
 
 interface MainLayoutProps {
@@ -13,7 +13,7 @@ interface MainLayoutProps {
 export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const { user } = useAuthStore();
   const { settings } = useSettingsStore();
-  const { currentRoute, setCurrentRoute } = useUiStore();
+  const { currentRoute } = useUiStore();
   const { t, language } = useTranslation();
 
   const [dateTimeStr, setDateTimeStr] = useState<string>('');
@@ -66,17 +66,6 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
               </div>
             </div>
           </div>
-
-          {/* If navigated outside of POS, provide quick back to POS button */}
-          {currentRoute !== 'pos' && (
-            <button
-              onClick={() => setCurrentRoute('pos')}
-              className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition-all cursor-pointer mr-4"
-            >
-              <ShoppingCart className="w-3.5 h-3.5" />
-              <span>العودة لشاشة المبيعات (POS)</span>
-            </button>
-          )}
         </div>
 
         {/* Right: Cashier Profile & Live Clock */}
@@ -103,8 +92,11 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
         </div>
       </header>
 
-      {/* Main Screen Content */}
-      <main className="flex-1 overflow-hidden relative">{children}</main>
+      {/* Body: back-office sidebar (hidden on the POS screen, which stays full width) + page */}
+      <div className="flex-1 flex overflow-hidden">
+        {currentRoute !== 'pos' && <Sidebar />}
+        <main className="flex-1 min-w-0 overflow-hidden relative">{children}</main>
+      </div>
     </div>
   );
 };
