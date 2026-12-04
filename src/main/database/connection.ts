@@ -229,14 +229,17 @@ export async function createDatabase(customPath?: string): Promise<IDatabase> {
 
   let sqlJsDb: SqlJsDatabase;
   if (dbPath !== ':memory:' && fs.existsSync(dbPath)) {
+    // If the file cannot be read or is not a valid SQLite database, fail loudly.
+    // Creating an empty database here would overwrite the store's real data on the next save.
+    const fileBuffer = fs.readFileSync(dbPath);
+    sqlJsDb = new SQL.Database(fileBuffer);
     try {
-      const fileBuffer = fs.readFileSync(dbPath);
-      sqlJsDb = new SQL.Database(fileBuffer);
-      console.log('[Database] Loaded existing database from:', dbPath);
+      sqlJsDb.exec('SELECT count(*) FROM sqlite_master;');
     } catch (err) {
-      console.warn('[Database] Failed to read existing db file, creating new database in memory/disk', err);
-      sqlJsDb = new SQL.Database();
+      sqlJsDb.close();
+      throw new Error(`Database file is corrupted or not a SQLite database: ${dbPath} (${String(err)})`);
     }
+    console.log('[Database] Loaded existing database from:', dbPath);
   } else {
     sqlJsDb = new SQL.Database();
     console.log('[Database] Created new SQLite database for:', dbPath);

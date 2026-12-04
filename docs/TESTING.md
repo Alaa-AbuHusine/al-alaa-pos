@@ -24,11 +24,11 @@ The same checks run on every push and pull request through GitHub Actions (`.git
 | `tests/domain/calculationEngine.test.ts` | 14 | Rounding, line and invoice discounts, VAT, grand total, cash change |
 | `tests/domain/invoiceNumberGenerator.test.ts` | 3 | Invoice number format and sequencing |
 | `tests/application/salesService.test.ts` | 12 | Checkout, stock deduction, insufficient stock and cash, rollback, voiding, receipts |
-| `tests/application/authService.test.ts` | 5 | Login, password verification, role permissions |
+| `tests/application/authService.test.ts` | 10 | Login, role permissions, server-side authorization, seed safety on restart |
 | `tests/application/customerService.test.ts` | 4 | Customer accounts and debt ledger |
 | `tests/application/productService.test.ts` | 4 | Product creation, barcode lookup |
 | `tests/database/migration.test.ts` | 1 | Schema migration and synchronisation |
-| **Total** | **43** | |
+| **Total** | **48** | |
 
 ---
 
@@ -51,5 +51,5 @@ The same checks run on every push and pull request through GitHub Actions (`.git
 
 ```text
  Test Files  7 passed (7)
-      Tests  43 passed (43)
+      Tests  48 passed (48)
 ```

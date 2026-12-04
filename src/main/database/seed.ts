@@ -38,65 +38,77 @@ export function seedDatabase(db: IDatabase): void {
 
       { code: PERMISSIONS.REPORTS_VIEW, ar: 'عرض التقارير', en: 'View Reports', cat: 'Reports' },
 
+      { code: PERMISSIONS.CUSTOMERS_VIEW, ar: 'عرض الزبائن والديون', en: 'View Customers', cat: 'Customers' },
+      { code: PERMISSIONS.CUSTOMERS_MANAGE, ar: 'إدارة الزبائن والديون', en: 'Manage Customers', cat: 'Customers' },
+
       { code: PERMISSIONS.SETTINGS_VIEW, ar: 'عرض الإعدادات', en: 'View Settings', cat: 'Settings' },
       { code: PERMISSIONS.SETTINGS_EDIT, ar: 'تعديل الإعدادات', en: 'Edit Settings', cat: 'Settings' },
       { code: PERMISSIONS.BACKUP_MANAGE, ar: 'إدارة النسخ الاحتياطي', en: 'Manage Backup', cat: 'Settings' },
     ];
 
+    const existingCodes = new Set(
+      (db.prepare('SELECT code FROM permissions').all() as { code: string }[]).map((p) => p.code),
+    );
     for (const p of permsList) {
       insertPerm.run(p.code, p.ar, p.en, p.cat);
     }
 
-    // Map Role Permissions
+    // Grant role defaults only for permissions that are new to this database
+    // (all of them on a fresh install). Re-granting on every launch would undo
+    // permissions an administrator deliberately removed from a role.
     const allRoles = db.prepare('SELECT id, name FROM roles').all() as { id: number; name: string }[];
     const allPermissions = db.prepare('SELECT id, code FROM permissions').all() as { id: number; code: string }[];
-    const permMap = new Map(allPermissions.map((p) => [p.code, p.id]));
+    const permMap = new Map(
+      allPermissions.filter((p) => !existingCodes.has(p.code)).map((p) => [p.code, p.id]),
+    );
 
     const insertRolePerm = db.prepare(
       'INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES (?, ?)'
     );
 
+    const allPermMap = new Map(allPermissions.map((p) => [p.code, p.id]));
+    const countRolePerms = db.prepare('SELECT COUNT(*) as count FROM role_permissions WHERE role_id = ?');
+
     for (const role of allRoles) {
       const codes = ROLE_DEFAULT_PERMISSIONS[role.name] || [];
+      // A role with no permissions at all (e.g. just created) gets the full default set.
+      const roleIsEmpty = (countRolePerms.get(role.id) as { count: number }).count === 0;
+      const lookup = roleIsEmpty ? allPermMap : permMap;
       for (const code of codes) {
-        const permId = permMap.get(code);
+        const permId = lookup.get(code);
         if (permId) {
           insertRolePerm.run(role.id, permId);
         }
       }
     }
 
-    // 3. Seed & Force Synchronize Default Administrator (72102 / 2005 / Ala'a Hakim)
+    // 3. Seed the default Administrator (72102 / 2005) only when the store has no
+    //    active administrator yet. Existing accounts are never modified, so a changed
+    //    password survives restarts.
     const adminRole = db.prepare("SELECT id FROM roles WHERE name = 'ADMIN'").get() as { id: number } | undefined;
     if (adminRole) {
-      const adminPassHash = hashPassword('2005');
+      const activeAdmin = db
+        .prepare('SELECT id FROM users WHERE role_id = ? AND active = 1')
+        .get(adminRole.id) as { id: number } | undefined;
 
-      // Check if user 72102 already exists
-      const existingUser72102 = db.prepare(
-        "SELECT id FROM users WHERE username = '72102' OR LOWER(TRIM(username)) = '72102'"
-      ).get() as { id: number } | undefined;
+      if (!activeAdmin) {
+        const existingUser72102 = db
+          .prepare("SELECT id FROM users WHERE LOWER(TRIM(username)) = '72102'")
+          .get() as { id: number } | undefined;
 
-      if (existingUser72102) {
-        db.prepare(
-          "UPDATE users SET username = '72102', display_name = ?, password_hash = ?, role_id = ?, active = 1 WHERE id = ?"
-        ).run("Ala'a Hakim", adminPassHash, adminRole.id, existingUser72102.id);
-        console.log('[Seed] Admin user 72102 updated & synced successfully.');
-      } else {
-        // If an old administrator exists with another username, migrate it to 72102
-        const existingAdmin = db.prepare(
-          "SELECT id FROM users WHERE role_id = ?"
-        ).get(adminRole.id) as { id: number } | undefined;
-
-        if (existingAdmin) {
-          db.prepare(
-            "UPDATE users SET username = '72102', display_name = ?, password_hash = ?, role_id = ?, active = 1 WHERE id = ?"
-          ).run("Ala'a Hakim", adminPassHash, adminRole.id, existingAdmin.id);
-          console.log('[Seed] Migrated existing admin user to 72102.');
+        if (existingUser72102) {
+          // Recovery path: no admin can log in, so restore the default admin account.
+          db.prepare('UPDATE users SET password_hash = ?, role_id = ?, active = 1 WHERE id = ?').run(
+            hashPassword('2005'),
+            adminRole.id,
+            existingUser72102.id,
+          );
+          console.log('[Seed] No active administrator found: restored default admin 72102.');
         } else {
           db.prepare(
-            'INSERT INTO users (username, display_name, password_hash, role_id, active) VALUES (?, ?, ?, ?, 1)'
-          ).run('72102', "Ala'a Hakim", adminPassHash, adminRole.id);
-          console.log('[Seed] Admin user 72102 created fresh.');
+            'INSERT INTO users (username, display_name, password_hash, role_id, active) VALUES (?, ?, ?, ?, 1)',
+          ).run('72102', "Ala'a Hakim", hashPassword('2005'), adminRole.id);
+          console.log('[Seed] Default admin user 72102 created.');
         }
       }
     }
@@ -111,14 +123,15 @@ export function seedDatabase(db: IDatabase): void {
         insertSetting.run(key, stringVal, type, `System setting for ${key}`);
       }
     } else {
-      // Upgrade existing store settings to JOD / د.أ if previously set to SAR / ر.س
-      try {
-        db.prepare("UPDATE settings SET value = 'د.أ' WHERE key = 'currency_symbol' AND value = 'ر.س'").run();
-        db.prepare("UPDATE settings SET value = 'JOD' WHERE key = 'currency' AND value = 'SAR'").run();
-        db.prepare("UPDATE settings SET value = 'متجر العلاء' WHERE key = 'store_name' AND value LIKE '%Modern%'").run();
-        db.prepare("UPDATE settings SET value = 'شكراً لاختياركم متجرنا ونتمنى أن تزورونا مجدداً' WHERE key = 'receipt_footer_ar'").run();
-      } catch (e) {
-        // Ignore
+      // Make sure settings added in newer versions exist, without overwriting
+      // values the store has already customised.
+      const insertMissing = db.prepare(
+        'INSERT OR IGNORE INTO settings (key, value, type, description) VALUES (?, ?, ?, ?)',
+      );
+      for (const [key, val] of Object.entries(DEFAULT_SETTINGS)) {
+        const type = typeof val;
+        const stringVal = type === 'object' ? JSON.stringify(val) : String(val);
+        insertMissing.run(key, stringVal, type, `System setting for ${key}`);
       }
     }
 

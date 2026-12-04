@@ -14,7 +14,7 @@ Built with Electron · React · TypeScript · SQLite
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-sql.js-003B57?logo=sqlite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-43%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-48%20passing-brightgreen)
 
 <img src="docs/screenshots/pos.png" alt="Cashier screen" width="900" />
 
@@ -56,7 +56,8 @@ Currency, tax rate, store details and receipt text are configurable from the Set
 - 58 mm / 80 mm thermal receipts with on-screen preview, barcode and QR code, ESC/POS command generation
 
 **Security & administration**
-- Role-based access control (Admin / Manager / Cashier) with granular, editable permissions
+- Role-based access control (Admin / Cashier) with granular, editable permissions, enforced in the main process (not only in the UI)
+- Hardened Electron window: context isolation, sandboxed renderer, no external navigation or pop-ups
 - PBKDF2 / SHA-512 password hashing with a per-user salt
 - Audit log for sensitive actions (voids, price changes, stock adjustments)
 - One-click database backup and safe restore with schema verification
@@ -113,7 +114,7 @@ npm install
 | :--- | :--- |
 | `npm run dev:ui` | Runs the UI in a web browser at `http://localhost:5173` with a built-in demo backend (data kept in `localStorage`). Quickest way to try the app. |
 | `npm run build && npm start` | Builds and runs the full Electron desktop app with the SQLite database. |
-| `npm test` | Runs the 43 unit and integration tests. |
+| `npm test` | Runs the 48 unit and integration tests. |
 | `npm run typecheck` / `npm run lint` | Type checking and ESLint. |
 | `npm run package` | Builds the Windows installer and portable executable into `release/`. |
 
@@ -144,7 +145,7 @@ docs/                # Architecture, database, development, testing and build gu
 The test suite covers the calculation engine, invoice numbering, authentication, products, customers' debt ledger, database migrations, and the full checkout flow (stock deduction, rollback on failure, voiding, cash change). Tests run against a real in-memory SQLite database.
 
 ```bash
-npm test   # 7 test files, 43 tests
+npm test   # 7 test files, 48 tests
 ```
 
 ## Documentation
@@ -157,7 +158,6 @@ npm test   # 7 test files, 43 tests
 
 ## Roadmap
 
-- Permission checks enforced in the main-process IPC layer
 - PDF/Excel export for reports
 - Supplier and purchase-order management
 - Optional cloud sync for multi-branch stores

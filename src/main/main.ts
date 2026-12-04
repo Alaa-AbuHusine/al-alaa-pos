@@ -1,7 +1,7 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, dialog } from 'electron';
 import path from 'path';
 import fs from 'fs';
-import { createDatabase, closeDatabase } from './database/connection';
+import { createDatabase, closeDatabase, getDatabasePath } from './database/connection';
 import { runMigrations } from './database/migrator';
 import { seedDatabase } from './database/seed';
 import { ProductRepository } from '../infrastructure/repositories/productRepository';
@@ -27,6 +27,8 @@ import { registerIpcHandlers } from './ipc/registerHandlers';
 
 let mainWindow: BrowserWindow | null = null;
 let ipcRegistered = false;
+/** True when the real database failed to open and the user chose to continue in memory. */
+let temporaryMode = false;
 
 function setupServicesAndIpc(db: any): void {
   if (ipcRegistered) return;
@@ -94,12 +96,37 @@ function createWindow(): void {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
       contextIsolation: true,
-      sandbox: false,
+      sandbox: true,
     },
   });
 
   const distPath = path.resolve(__dirname, '../../dist/index.html');
   const devServerUrl = process.env.VITE_DEV_SERVER_URL;
+
+  // Security: the app never opens new windows and never navigates away from its own pages.
+  const isAppUrl = (url: string): boolean => {
+    try {
+      const target = new URL(url);
+      if (target.protocol === 'file:') return true;
+      const devOrigin = new URL(devServerUrl || 'http://localhost:5173').origin;
+      return target.origin === devOrigin;
+    } catch {
+      return false;
+    }
+  };
+  if (temporaryMode) {
+    const warningTitle = "Al-Ala'a POS - TEMPORARY MODE: DATA NOT SAVED / وضع مؤقت: لا يتم حفظ البيانات";
+    mainWindow.setTitle(warningTitle);
+    mainWindow.on('page-title-updated', (event) => event.preventDefault());
+  }
+
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (!isAppUrl(url)) {
+      event.preventDefault();
+      console.warn('[Main] Blocked navigation to external URL:', url);
+    }
+  });
 
   if (devServerUrl) {
     mainWindow.loadURL(devServerUrl).catch((err) => {
@@ -130,14 +157,37 @@ async function initializeApp(): Promise<void> {
     setupServicesAndIpc(db);
     createWindow();
   } catch (err) {
-    console.error('[Main] Database error on primary path, initializing fallback database...', err);
+    console.error('[Main] Failed to open the database:', err);
+
+    // Never silently continue with an in-memory database: the user would lose
+    // every sale made in this session. Ask explicitly.
+    const choice = dialog.showMessageBoxSync({
+      type: 'error',
+      title: 'Database error / خطأ في قاعدة البيانات',
+      message:
+        'تعذّر فتح قاعدة البيانات. لن يتم حفظ أي بيانات إذا تابعت في الوضع المؤقت.\n' +
+        'The database could not be opened. Nothing will be saved if you continue in temporary mode.',
+      detail: `${getDatabasePath()}\n\n${err instanceof Error ? err.message : String(err)}`,
+      buttons: ['إغلاق البرنامج / Quit', 'متابعة مؤقتة / Continue (temporary)'],
+      defaultId: 0,
+      cancelId: 0,
+    });
+
+    if (choice !== 1) {
+      app.quit();
+      return;
+    }
+
     try {
-      // Fallback in-memory database so IPC handlers are never missing
       const memoryDb = await createDatabase(':memory:');
       setupServicesAndIpc(memoryDb);
     } catch (fallbackErr) {
-      console.error('[Main] Fallback DB error:', fallbackErr);
+      console.error('[Main] Temporary database error:', fallbackErr);
+      dialog.showErrorBox('Database error', String(fallbackErr));
+      app.quit();
+      return;
     }
+    temporaryMode = true;
     createWindow();
   }
 }

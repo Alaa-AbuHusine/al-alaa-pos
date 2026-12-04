@@ -32,6 +32,8 @@ SQLite Database Engine
 
 3. **IPC & Main Process (`src/main/ipc/`)**:
    - Maps renderer requests to backend application services.
+   - Every mutating handler is wrapped in `guard(permission, ...)`, which calls `AuthService.authorize()`: the caller must be logged in and hold the permission (re-read from the database, so role edits apply immediately; `ADMIN` is always allowed). Denied calls return `{ success: false, error }`. The acting user (cashier on a sale, voiding user, stock adjuster) always comes from the session, never from renderer input.
+   - The window runs with `sandbox: true`, blocks `window.open`, and blocks navigation outside the app.
    - Handles operating system native events, printer discovery, and file dialogs.
 
 4. **Application Services (`src/application/services/`)**:

@@ -72,6 +72,65 @@ describe('AuthService & Production RBAC (Admin 72102 / 2005)', () => {
     expect(updatedCashier.permissions).toContain(PERMISSIONS.INVENTORY_VIEW);
   });
 
+  it('keeps a changed admin password after the database is seeded again (app restart)', () => {
+    const admin = userRepo.getByUsername('72102')!;
+    const updateRes = userService.update({
+      id: admin.id,
+      display_name: admin.display_name,
+      password: 'new-secret',
+      role_id: admin.role_id,
+      active: 1,
+    });
+    expect(updateRes.success).toBe(true);
+
+    seedDatabase(db); // simulates the next app launch
+
+    expect(authService.login({ username: '72102', password: 'new-secret' }).success).toBe(true);
+    expect(authService.login({ username: '72102', password: '2005' }).success).toBe(false);
+  });
+
+  it('gives the cashier role its default customer permissions on a fresh database', () => {
+    const cashier = userRepo.getRoles().find((r) => r.name === 'CASHIER')!;
+    expect(cashier.permissions).toContain(PERMISSIONS.CUSTOMERS_VIEW);
+    expect(cashier.permissions).toContain(PERMISSIONS.CUSTOMERS_MANAGE);
+  });
+
+  it('does not re-grant a permission the admin removed from a role when the app restarts', () => {
+    const cashier = userRepo.getRoles().find((r) => r.name === 'CASHIER')!;
+    userService.updateRolePermissions(cashier.id, [PERMISSIONS.SALES_CREATE]);
+
+    seedDatabase(db); // simulates the next app launch
+
+    const after = userRepo.getRoles().find((r) => r.name === 'CASHIER')!;
+    expect(after.permissions).toEqual([PERMISSIONS.SALES_CREATE]);
+  });
+
+  it('authorize() denies everything when nobody is logged in', () => {
+    const res = authService.authorize(PERMISSIONS.SALES_CREATE);
+    expect(res.allowed).toBe(false);
+    expect(authService.authorize().allowed).toBe(false);
+  });
+
+  it('authorize() enforces role permissions for a cashier and allows everything for an admin', () => {
+    const cashierRole = userRepo.getRoles().find((r) => r.name === 'CASHIER')!;
+    userService.create({ username: '2003', display_name: 'Cashier', password: 'pw', role_id: cashierRole.id });
+
+    authService.login({ username: '2003', password: 'pw' });
+    expect(authService.authorize(PERMISSIONS.SALES_CREATE).allowed).toBe(true);
+    expect(authService.authorize(PERMISSIONS.SALES_VOID).allowed).toBe(false);
+    expect(authService.authorize(PERMISSIONS.SETTINGS_EDIT).allowed).toBe(false);
+    expect(authService.authorize(PERMISSIONS.USERS_CREATE).allowed).toBe(false);
+
+    // Role changes made by an admin apply immediately, without logging in again.
+    userService.updateRolePermissions(cashierRole.id, [PERMISSIONS.SALES_CREATE, PERMISSIONS.SALES_VOID]);
+    expect(authService.authorize(PERMISSIONS.SALES_VOID).allowed).toBe(true);
+
+    authService.logout();
+    authService.login({ username: '72102', password: '2005' });
+    expect(authService.authorize(PERMISSIONS.SETTINGS_EDIT).allowed).toBe(true);
+    expect(authService.authorize(PERMISSIONS.BACKUP_MANAGE).allowed).toBe(true);
+  });
+
   it('allows deleting a cashier account', () => {
     const cashierRole = userRepo.getRoles().find((r) => r.name === 'CASHIER')!;
     const createRes = userService.create({

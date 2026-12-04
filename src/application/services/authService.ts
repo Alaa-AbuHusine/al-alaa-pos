@@ -110,4 +110,35 @@ export class AuthService {
   } {
     return this.currentSession;
   }
+
+  /**
+   * Server-side authorization check used by the IPC layer.
+   * Permissions are re-read from the database so role changes apply immediately.
+   * Administrators are always allowed (same rule as the renderer).
+   */
+  authorize(permission?: string): { allowed: true; user: UserSummary } | { allowed: false; error: string } {
+    const user = this.currentSession.user;
+    if (!user) {
+      return { allowed: false, error: 'يجب تسجيل الدخول أولاً / You must be logged in' };
+    }
+
+    const dbUser = this.userRepo.getByUsername(user.username);
+    if (!dbUser || dbUser.active !== 1) {
+      return { allowed: false, error: 'هذا الحساب معطل / Account is deactivated' };
+    }
+
+    if (!permission || dbUser.role_name === 'ADMIN') {
+      return { allowed: true, user };
+    }
+
+    const permissions = this.userRepo.getUserPermissions(user.id);
+    this.currentSession = { user, permissions };
+    if (!permissions.includes(permission)) {
+      return {
+        allowed: false,
+        error: 'ليس لديك صلاحية لتنفيذ هذه العملية / You do not have permission to perform this action',
+      };
+    }
+    return { allowed: true, user };
+  }
 }

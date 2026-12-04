@@ -31,6 +31,8 @@
   "author": "Ala'a Hakim",
   "license": "MIT",
   "dependencies": {
+    "@fontsource/cairo": "^5.3.0",
+    "@fontsource/tajawal": "^5.3.0",
     "clsx": "^2.1.1",
     "html5-qrcode": "^2.3.8",
     "jsbarcode": "^3.12.3",
