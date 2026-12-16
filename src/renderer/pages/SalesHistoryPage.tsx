@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '../i18n';
+import { formatDbDateTime } from '../../shared/utils/dateTime';
 import { useAuthStore } from '../stores/authStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUiStore } from '../stores/uiStore';
@@ -13,7 +14,7 @@ import { PERMISSIONS } from '../../shared/constants/permissions';
 import { Receipt, Search, Eye, RotateCcw, Calendar, CheckCircle2, XCircle } from 'lucide-react';
 
 export const SalesHistoryPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { user, hasPermission } = useAuthStore();
   const { settings } = useSettingsStore();
   const { showToast } = useUiStore();
@@ -28,7 +29,7 @@ export const SalesHistoryPage: React.FC = () => {
   const [previewReceiptData, setPreviewReceiptData] = useState<ReceiptData | null>(null);
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(false);
   const [voidingSaleId, setVoidingSaleId] = useState<number | null>(null);
-  const [voidReason, setVoidReason] = useState('طلب العميل إلغاء الفاتورة / Customer requested cancellation');
+  const [voidReason, setVoidReason] = useState(() => tr('طلب العميل إلغاء الفاتورة', 'Customer requested cancellation'));
 
   const fetchSales = async () => {
     setLoading(true);
@@ -73,14 +74,14 @@ export const SalesHistoryPage: React.FC = () => {
       if (window.api?.sales) {
         const res = await window.api.sales.voidSale(voidingSaleId, voidReason, user.id);
         if (res.success) {
-          showToast('تم إلغاء الفاتورة وإعادة الكميات إلى المخزون بنجاح', 'success');
+          showToast(tr('تم إلغاء الفاتورة وإعادة الكميات إلى المخزون بنجاح', 'Invoice voided and quantities returned to stock'), 'success');
           fetchSales();
         } else {
-          showToast(res.error || 'فشل إلغاء الفاتورة', 'error');
+          showToast(res.error || tr('فشل إلغاء الفاتورة', 'Failed to void the invoice'), 'error');
         }
       }
     } catch (err: any) {
-      showToast(err.message || 'فشل إلغاء الفاتورة', 'error');
+      showToast(err.message || tr('فشل إلغاء الفاتورة', 'Failed to void the invoice'), 'error');
     } finally {
       setVoidingSaleId(null);
     }
@@ -99,7 +100,7 @@ export const SalesHistoryPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-black text-slate-900">{t('sales_history_title')}</h2>
-          <p className="text-xs text-slate-500 mt-0.5">استعراض فواتير المبيعات، إعادة الطباعة، والإلغاء</p>
+          <p className="text-xs text-slate-500 mt-0.5">{tr('استعراض فواتير المبيعات، إعادة الطباعة، والإلغاء', 'Browse sales invoices, reprint and void')}</p>
         </div>
       </div>
 
@@ -120,7 +121,7 @@ export const SalesHistoryPage: React.FC = () => {
             onChange={(e) => setSelectedStatus(e.target.value)}
             className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="">جميع الحالات</option>
+            <option value="">{tr('جميع الحالات', 'All statuses')}</option>
             <option value="COMPLETED">{t('status_completed')}</option>
             <option value="VOIDED">{t('status_voided')}</option>
           </select>
@@ -132,7 +133,7 @@ export const SalesHistoryPage: React.FC = () => {
             onChange={(e) => setSelectedMethod(e.target.value)}
             className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            <option value="">جميع طرق الدفع</option>
+            <option value="">{tr('جميع طرق الدفع', 'All payment methods')}</option>
             <option value="CASH">{t('payment_method_cash')}</option>
             <option value="CARD">{t('payment_method_card')}</option>
           </select>
@@ -142,23 +143,23 @@ export const SalesHistoryPage: React.FC = () => {
       {/* Invoices Table */}
       <div className="flex-1 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
         <div className="flex-1 overflow-y-auto">
-          <table className="w-full text-right border-collapse">
+          <table className="w-full text-start border-collapse">
             <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-slate-200">
               <tr>
-                <th className="px-4 py-3">رقم الفاتورة</th>
-                <th className="px-4 py-3">التاريخ والوقت</th>
-                <th className="px-4 py-3">الكاشير</th>
-                <th className="px-4 py-3">طريقة الدفع</th>
-                <th className="px-4 py-3 text-center">حالة الفاتورة</th>
-                <th className="px-4 py-3 text-left">المبلغ الإجمالي</th>
-                <th className="px-4 py-3 text-left">إجراءات</th>
+                <th className="px-4 py-3">{tr('رقم الفاتورة', 'Invoice #')}</th>
+                <th className="px-4 py-3">{tr('التاريخ والوقت', 'Date & Time')}</th>
+                <th className="px-4 py-3">{tr('الكاشير', 'Cashier')}</th>
+                <th className="px-4 py-3">{tr('طريقة الدفع', 'Payment')}</th>
+                <th className="px-4 py-3 text-center">{tr('حالة الفاتورة', 'Status')}</th>
+                <th className="px-4 py-3 text-end">{tr('المبلغ الإجمالي', 'Total')}</th>
+                <th className="px-4 py-3 text-end">{tr('إجراءات', 'Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
               {filteredSales.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-slate-400">
-                    لا توجد فواتير مطابقة
+                    {tr('لا توجد فواتير مطابقة', 'No matching invoices')}
                   </td>
                 </tr>
               ) : (
@@ -168,13 +169,17 @@ export const SalesHistoryPage: React.FC = () => {
                       {sale.invoice_number}
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-500 font-mono">
-                      {new Date(sale.created_at).toLocaleString('ar-SA')}
+                      {formatDbDateTime(sale.created_at)}
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-700 font-semibold">
-                      {sale.user_display_name || 'كاشير'}
+                      {sale.user_display_name || tr('كاشير', 'Cashier')}
                     </td>
                     <td className="px-4 py-3 text-xs font-medium">
-                      {sale.payment_method === 'CASH' ? 'نقداً (Cash)' : 'بطاقة (Card)'}
+                      {sale.payment_method === 'CASH'
+                        ? tr('نقداً', 'Cash')
+                        : sale.payment_method === 'CREDIT'
+                          ? tr('آجل', 'Credit')
+                          : tr('بطاقة', 'Card')}
                     </td>
                     <td className="px-4 py-3 text-center">
                       <span
@@ -197,10 +202,10 @@ export const SalesHistoryPage: React.FC = () => {
                         )}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-left font-mono font-black text-base text-slate-900">
+                    <td className="px-4 py-3 text-end font-mono font-black text-base text-slate-900">
                       {sale.total_amount.toFixed(2)} {settings.currency_symbol}
                     </td>
-                    <td className="px-4 py-3 text-left">
+                    <td className="px-4 py-3 text-end">
                       <div className="flex items-center justify-end gap-2">
                         <Button
                           variant="outline"
@@ -208,7 +213,7 @@ export const SalesHistoryPage: React.FC = () => {
                           onClick={() => handlePreviewReceipt(sale)}
                           icon={<Eye className="w-3.5 h-3.5" />}
                         >
-                          معاينة
+                          {tr('معاينة', 'Preview')}
                         </Button>
 
                         {sale.status === 'COMPLETED' && hasPermission(PERMISSIONS.SALES_VOID) && (
@@ -219,7 +224,7 @@ export const SalesHistoryPage: React.FC = () => {
                             icon={<RotateCcw className="w-3.5 h-3.5 text-rose-600" />}
                             className="text-rose-600 hover:bg-rose-50 border-rose-200"
                           >
-                            إلغاء
+                            {tr('إلغاء', 'Void')}
                           </Button>
                         )}
                       </div>
@@ -246,7 +251,7 @@ export const SalesHistoryPage: React.FC = () => {
         onConfirm={handleVoidConfirm}
         title={t('confirm_void_title')}
         description={t('confirm_void_desc')}
-        confirmText="تأكيد إلغاء الفاتورة"
+        confirmText={tr('تأكيد إلغاء الفاتورة', 'Confirm Void')}
       />
     </div>
   );

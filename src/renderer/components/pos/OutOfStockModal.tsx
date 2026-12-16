@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { PackageX, Check } from 'lucide-react';
+import { useTranslation } from '../../i18n';
 
 interface OutOfStockModalProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
   availableStock = 0,
   requestedQty = 1,
 }) => {
+  const { tr } = useTranslation();
   useEffect(() => {
     if (!isOpen) return;
 
@@ -37,7 +39,7 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="تنبيه المخزون"
+      title={tr('تنبيه المخزون', 'Stock alert')}
       maxWidth="md"
     >
       <div className="flex flex-col items-center text-center p-2 gap-4 w-full overflow-x-hidden">
@@ -49,7 +51,7 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
         {/* Headline */}
         <div className="flex flex-col gap-1.5 w-full">
           <h3 className="text-xl font-black text-slate-900 tracking-tight">
-            الكمية غير متوفرة في المخزون
+            {tr('الكمية غير متوفرة في المخزون', 'Not enough stock')}
           </h3>
           {productName && (
             <p className="text-sm font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 mt-1 break-words">
@@ -61,16 +63,16 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
         {/* Stock Info Cards */}
         <div className="w-full bg-rose-50/80 border border-rose-200 rounded-xl p-3 flex items-center justify-around text-xs">
           <div className="flex flex-col items-center">
-            <span className="text-slate-500 font-bold">الكمية المطلوبة</span>
+            <span className="text-slate-500 font-bold">{tr('الكمية المطلوبة', 'Requested quantity')}</span>
             <span className="font-mono font-black text-sm text-slate-800">
               {requestedQty}
             </span>
           </div>
           <div className="h-8 w-px bg-rose-200" />
           <div className="flex flex-col items-center">
-            <span className="text-rose-700 font-bold">المتوفر حالياً</span>
+            <span className="text-rose-700 font-bold">{tr('المتوفر حالياً', 'Currently available')}</span>
             <span className="font-mono font-black text-sm text-rose-600">
-              {availableStock} قطعة
+              {availableStock} {tr('قطعة', 'pcs')}
             </span>
           </div>
         </div>
@@ -86,7 +88,7 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
             className="w-full py-3 text-base font-black bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md cursor-pointer"
             autoFocus
           >
-            موافق (Enter / ESC)
+            {tr('موافق', 'OK')} (Enter / ESC)
           </Button>
         </div>
       </div>

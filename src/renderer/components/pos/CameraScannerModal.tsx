@@ -3,6 +3,7 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { Camera, X, AlertCircle, RefreshCw, Zap } from 'lucide-react';
+import { useTranslation, trNow } from '../../i18n';
 
 interface CameraScannerModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
   onClose,
   onScan,
 }) => {
+  const { tr } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const [isInitializing, setIsInitializing] = useState(true);
   const [hasScanned, setHasScanned] = useState(false);
@@ -83,8 +85,11 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
           console.error('[CameraScanner] Start error:', err);
           setError(
             err.message?.includes('NotAllowedError') || err.name === 'NotAllowedError'
-              ? 'يرجى السماح للتطبيق بالوصول إلى الكاميرا لمسح الباركود.'
-              : 'تعذر تشغيل الكاميرا. يرجى التأكد من توصيل الكاميرا وتوفر الصلاحيات.'
+              ? trNow('يرجى السماح للتطبيق بالوصول إلى الكاميرا لمسح الباركود.', 'Please allow the app to use the camera to scan barcodes.')
+              : trNow(
+                  'تعذر تشغيل الكاميرا. يرجى التأكد من توصيل الكاميرا وتوفر الصلاحيات.',
+                  'Could not start the camera. Make sure a camera is connected and access is allowed.'
+                )
           );
           setIsInitializing(false);
         }
@@ -113,7 +118,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={handleManualClose} title="قارئ الباركود عبر الكاميرا" maxWidth="md">
+    <Modal isOpen={isOpen} onClose={handleManualClose} title={tr('قارئ الباركود عبر الكاميرا', 'Camera Barcode Scanner')} maxWidth="md">
       <div className="flex flex-col gap-4">
         {/* Scanner Viewport */}
         <div className="relative w-full bg-slate-950 rounded-2xl overflow-hidden min-h-[300px] flex items-center justify-center border-2 border-slate-800 shadow-inner">
@@ -127,7 +132,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
                 {/* Laser animation */}
                 <div className="w-full h-0.5 bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.9)] animate-pulse" />
                 <span className="absolute -bottom-6 text-[11px] font-bold text-white bg-slate-900/80 px-2.5 py-0.5 rounded-full backdrop-blur-xs">
-                  ضع الباركود داخل الإطار
+                  {tr('ضع الباركود داخل الإطار', 'Place the barcode inside the frame')}
                 </span>
               </div>
             </div>
@@ -137,7 +142,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
           {isInitializing && !error && (
             <div className="absolute inset-0 bg-slate-950/90 flex flex-col items-center justify-center gap-3 text-slate-300">
               <RefreshCw className="w-8 h-8 animate-spin text-blue-500" />
-              <span className="text-xs font-semibold">جاري تهيئة الكاميرا والعدسة...</span>
+              <span className="text-xs font-semibold">{tr('جاري تهيئة الكاميرا والعدسة...', 'Starting the camera...')}</span>
             </div>
           )}
 
@@ -156,7 +161,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
                 icon={<RefreshCw className="w-4 h-4" />}
                 className="mt-2 text-white border-slate-700 hover:bg-slate-800"
               >
-                إعادة المحاولة
+                {tr('إعادة المحاولة', 'Try again')}
               </Button>
             </div>
           )}
@@ -165,7 +170,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
           {hasScanned && (
             <div className="absolute inset-0 bg-emerald-600/90 flex flex-col items-center justify-center gap-2 text-white animate-in zoom-in-95 duration-150">
               <Zap className="w-10 h-10 text-amber-300 animate-bounce" />
-              <span className="text-sm font-black">تم قراءة الباركود بنجاح!</span>
+              <span className="text-sm font-black">{tr('تم قراءة الباركود بنجاح!', 'Barcode scanned!')}</span>
             </div>
           )}
         </div>
@@ -174,11 +179,11 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
         <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
           <div className="flex items-center gap-1.5">
             <Camera className="w-4 h-4 text-blue-600" />
-            <span>يدعم EAN-13, UPC, Code 128, QR</span>
+            <span>{tr('يدعم', 'Supports')} EAN-13, UPC, Code 128, QR</span>
           </div>
 
           <Button variant="outline" size="sm" onClick={handleManualClose} icon={<X className="w-4 h-4" />}>
-            إلغاء
+            {tr('إلغاء', 'Cancel')}
           </Button>
         </div>
       </div>

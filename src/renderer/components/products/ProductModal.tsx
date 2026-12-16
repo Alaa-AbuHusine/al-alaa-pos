@@ -24,7 +24,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   categories,
   onSaved,
 }) => {
-  const { t } = useTranslation();
+  const { t, tr, language } = useTranslation();
   const { showToast } = useUiStore();
   const { settings } = useSettingsStore();
   const currency = settings.currency_symbol || 'د.أ';
@@ -99,7 +99,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const handleAddBarcode = () => {
     if (!newBarcode.trim()) return;
     if (barcodes.some((b) => b.barcode === newBarcode.trim())) {
-      showToast('الباركود مضاف مسبقاً', 'warning');
+      showToast(tr('الباركود مضاف مسبقاً', 'This barcode is already added'), 'warning');
       return;
     }
     setBarcodes([
@@ -134,7 +134,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     const price = parseFloat(sellingPrice) || 0;
 
     if (price <= 0) {
-      showToast('سعر البيع يجب أن يكون أكبر من 0', 'error');
+      showToast(tr('سعر البيع يجب أن يكون أكبر من 0', 'Selling price must be greater than 0'), 'error');
       return;
     }
 
@@ -143,11 +143,11 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
     if (isPromoActive === 1) {
       if (!parsedPromoQty || parsedPromoQty < 2) {
-        showToast('يرجى تحديد كمية العرض (حبتين فأكثر)', 'error');
+        showToast(tr('يرجى تحديد كمية العرض (حبتين فأكثر)', 'Please set the offer quantity (2 or more)'), 'error');
         return;
       }
       if (isNaN(parsedPromoPrice) || parsedPromoPrice < 0) {
-        showToast('يرجى تحديد سعر العرض الإجمالي بشكل صحيح', 'error');
+        showToast(tr('يرجى تحديد سعر العرض الإجمالي بشكل صحيح', 'Please enter a valid total offer price'), 'error');
         return;
       }
     }
@@ -219,29 +219,29 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? 'تعديل بيانات المنتج' : t('create_product_btn')}
+      title={isEditing ? tr('تعديل بيانات المنتج', 'Edit Product') : t('create_product_btn')}
       maxWidth="2xl"
     >
       <form onSubmit={handleSave} className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4">
           <Input
-            label="رمز المنتج (SKU) *"
+            label={tr('رمز المنتج (SKU) *', 'SKU *')}
             value={sku}
             onChange={(e) => setSku(e.target.value)}
             required
           />
 
-          <div className="flex flex-col gap-1 text-right">
-            <label className="text-xs font-semibold text-slate-700">التصنيف</label>
+          <div className="flex flex-col gap-1 text-start">
+            <label className="text-xs font-semibold text-slate-700">{tr('التصنيف', 'Category')}</label>
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : '')}
               className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="">-- بدون تصنيف --</option>
+              <option value="">{tr('-- بدون تصنيف --', '-- No category --')}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name_ar}
+                  {language === 'ar' ? c.name_ar : c.name_en || c.name_ar}
                 </option>
               ))}
             </select>
@@ -250,13 +250,13 @@ export const ProductModal: React.FC<ProductModalProps> = ({
 
         <div className="grid grid-cols-2 gap-4">
           <Input
-            label="اسم المنتج (بالعربية) *"
+            label={tr('اسم المنتج (بالعربية) *', 'Product name (Arabic) *')}
             value={nameAr}
             onChange={(e) => setNameAr(e.target.value)}
             required
           />
           <Input
-            label="اسم المنتج (بالإنجليزية)"
+            label={tr('اسم المنتج (بالإنجليزية)', 'Product name (English)')}
             value={nameEn}
             onChange={(e) => setNameEn(e.target.value)}
           />
@@ -267,7 +267,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             type="number"
             step="0.01"
             min="0"
-            label={`سعر التكلفة (${currency})`}
+            label={`${tr('سعر التكلفة', 'Cost price')} (${currency})`}
             value={costPrice}
             onChange={(e) => setCostPrice(e.target.value)}
           />
@@ -275,7 +275,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             type="number"
             step="0.01"
             min="0.01"
-            label={`سعر البيع (${currency}) *`}
+            label={`${tr('سعر البيع', 'Selling price')} (${currency}) *`}
             value={sellingPrice}
             onChange={(e) => setSellingPrice(e.target.value)}
             required
@@ -284,7 +284,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             type="number"
             step="0.1"
             min="0"
-            label="نسبة الضريبة (%)"
+            label={tr('نسبة الضريبة (%)', 'Tax rate (%)')}
             value={taxRate}
             onChange={(e) => setTaxRate(e.target.value)}
           />
@@ -295,7 +295,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             <Input
               type="number"
               min="0"
-              label="الكمية الافتتاحية للمخزون"
+              label={tr('الكمية الافتتاحية للمخزون', 'Opening stock quantity')}
               value={initialStock}
               onChange={(e) => setInitialStock(e.target.value)}
             />
@@ -303,7 +303,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
           <Input
             type="number"
             min="0"
-            label="حد تنبيه انخفاض المخزون"
+            label={tr('حد تنبيه انخفاض المخزون', 'Low-stock alert level')}
             value={lowStockThreshold}
             onChange={(e) => setLowStockThreshold(e.target.value)}
           />
@@ -313,13 +313,13 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex flex-col gap-3">
           <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <Barcode className="w-4 h-4 text-blue-600" />
-            <span>إدارة الباركودات المرتبطة بالمنتج</span>
+            <span>{tr('إدارة الباركودات المرتبطة بالمنتج', 'Product barcodes')}</span>
           </label>
 
           <div className="flex gap-2">
             <input
               type="text"
-              placeholder="اكتب أو امسح الباركود الجديد..."
+              placeholder={tr('اكتب أو امسح الباركود الجديد...', 'Type or scan a new barcode...')}
               value={newBarcode}
               onChange={(e) => setNewBarcode(e.target.value)}
               onKeyDown={(e) => {
@@ -332,7 +332,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             />
             <Button type="button" size="sm" variant="secondary" onClick={handleAddBarcode}>
               <Plus className="w-4 h-4" />
-              <span>إضافة باركود</span>
+              <span>{tr('إضافة باركود', 'Add barcode')}</span>
             </Button>
           </div>
 
@@ -358,7 +358,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                       onClick={() => handleSetPrimaryBarcode(b.barcode)}
                       className="text-[10px] text-blue-600 hover:underline"
                     >
-                      تعيين كرئيسي
+                      {tr('تعيين كرئيسي', 'Set as primary')}
                     </button>
                   )}
                   <button
@@ -386,13 +386,13 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               />
               <span className="flex items-center gap-1.5">
                 <Zap className="w-4 h-4 text-amber-600 fill-amber-500" />
-                تفعيل عرض الكمية / باقة التوفير (Multi-Buy Promo)
+                {tr('تفعيل عرض الكمية / باقة التوفير', 'Enable multi-buy offer')}
               </span>
             </label>
 
             {isPromoActive === 1 && (
               <span className="text-[11px] font-black text-amber-800 bg-amber-200/80 px-2.5 py-0.5 rounded-full border border-amber-300">
-                العرض نشط
+                {tr('العرض نشط', 'Offer active')}
               </span>
             )}
           </div>
@@ -404,7 +404,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   type="number"
                   min="2"
                   step="1"
-                  label="كمية الباقة في العرض (مثال: 3 قطع) *"
+                  label={tr('كمية الباقة في العرض (مثال: 3 قطع) *', 'Bundle quantity (e.g. 3 pcs) *')}
                   placeholder="3"
                   value={promoQty}
                   onChange={(e) => setPromoQty(e.target.value)}
@@ -414,7 +414,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   type="number"
                   min="0.01"
                   step="0.01"
-                  label={`السعر الإجمالي للباقة (مثال: 1.00 ${currency}) *`}
+                  label={tr(`السعر الإجمالي للباقة (مثال: 1.00 ${currency}) *`, `Total bundle price (e.g. 1.00 ${currency}) *`)}
                   placeholder="1.00"
                   value={promoPrice}
                   onChange={(e) => setPromoPrice(e.target.value)}
@@ -425,11 +425,14 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               {Boolean(parseInt(promoQty, 10) > 1 && parseFloat(promoPrice) >= 0 && parseFloat(sellingPrice) > 0) && (
                 <div className="p-2.5 bg-white/90 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-center justify-between font-medium">
                   <span>
-                    💡 عند شراء <strong className="font-bold">{promoQty}</strong> قطع يكون السعر الإجمالي <strong className="font-bold">{parseFloat(promoPrice).toFixed(2)}</strong> {currency} بدلاً من {(parseInt(promoQty, 10) * parseFloat(sellingPrice)).toFixed(2)} {currency}
+                    💡 {tr('عند شراء', 'Buying')} <strong className="font-bold">{promoQty}</strong>{' '}
+                    {tr('قطع يكون السعر الإجمالي', 'pcs costs')}{' '}
+                    <strong className="font-bold">{parseFloat(promoPrice).toFixed(2)}</strong> {currency}{' '}
+                    {tr('بدلاً من', 'instead of')} {(parseInt(promoQty, 10) * parseFloat(sellingPrice)).toFixed(2)} {currency}
                   </span>
                   {(parseInt(promoQty, 10) * parseFloat(sellingPrice) - parseFloat(promoPrice)) > 0 && (
                     <span className="font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">
-                      وفر {(parseInt(promoQty, 10) * parseFloat(sellingPrice) - parseFloat(promoPrice)).toFixed(2)} {currency}
+                      {tr('وفر', 'Save')} {(parseInt(promoQty, 10) * parseFloat(sellingPrice) - parseFloat(promoPrice)).toFixed(2)} {currency}
                     </span>
                   )}
                 </div>
@@ -447,7 +450,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               onChange={(e) => setActive(e.target.checked ? 1 : 0)}
               className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
             />
-            <span>منتج مفعل ومتاح للبيع</span>
+            <span>{tr('منتج مفعل ومتاح للبيع', 'Active and available for sale')}</span>
           </label>
 
           <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
@@ -457,7 +460,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               onChange={(e) => setTrackInventory(e.target.checked ? 1 : 0)}
               className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
             />
-            <span>تتبع كميات المخزون</span>
+            <span>{tr('تتبع كميات المخزون', 'Track stock quantity')}</span>
           </label>
         </div>
 
@@ -467,7 +470,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             {t('cancel_btn')}
           </Button>
           <Button type="submit" variant="primary" loading={loading} icon={<Check className="w-4 h-4" />}>
-            {t('saved_successfully').replace('تم', 'حفظ')}
+            {tr('حفظ', 'Save')}
           </Button>
         </div>
       </form>

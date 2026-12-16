@@ -33,7 +33,7 @@ function parseBarcodeQuery(input: string): { multiplier: number; term: string; h
 }
 
 export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const {
     items,
     addProductToCart,
@@ -247,13 +247,13 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
         <div className="flex items-center gap-2.5">
           <span className="font-black text-sm text-slate-900">{t('items_in_cart')}</span>
           <span className="bg-blue-100 text-blue-800 text-xs font-black px-2.5 py-0.5 rounded-full border border-blue-200">
-            {items.length} أسطر
+            {items.length} {tr('أسطر', 'lines')}
           </span>
 
           {isExchange && (
             <span className="bg-orange-100 text-orange-900 border border-orange-200 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
               <ArrowLeftRight className="w-3 h-3 text-[#F97316]" />
-              عملية استبدال مادة
+              {tr('عملية استبدال مادة', 'Item exchange')}
             </span>
           )}
         </div>
@@ -276,15 +276,15 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
 
       {/* Clean Falcons POS Cart Table with Grid Dividers */}
       <div ref={tableContainerRef} className="flex-1 overflow-y-auto">
-        <table className="w-full text-right border-collapse table-fixed">
+        <table className="w-full text-start border-collapse table-fixed">
           {/* Table Headers: [رمز المادة (22%)] | [اسم المادة (38%)] | [الكمية (12%)] | [السعر (14%)] | [الصافي / الإجمالي (14%)] */}
           <thead className="bg-slate-100 text-xs font-bold text-slate-700 uppercase tracking-wider sticky top-0 backdrop-blur-xs border-b border-slate-300 z-10">
             <tr>
-              <th className="px-3 py-3 w-[22%] text-center font-black border-l border-slate-200">رمز المادة</th>
-              <th className="px-4 py-3 w-[38%] text-right font-black border-l border-slate-200">اسم المادة</th>
-              <th className="px-3 py-3 w-[12%] text-center font-black border-l border-slate-200">الكمية</th>
-              <th className="px-3 py-3 w-[14%] text-center font-black border-l border-slate-200">السعر</th>
-              <th className="px-4 py-3 w-[14%] text-left font-black">الصافي / الإجمالي</th>
+              <th className="px-3 py-3 w-[22%] text-center font-black border-e border-slate-200">{tr('رمز المادة', 'Item Code')}</th>
+              <th className="px-4 py-3 w-[38%] text-start font-black border-e border-slate-200">{tr('اسم المادة', 'Item Name')}</th>
+              <th className="px-3 py-3 w-[12%] text-center font-black border-e border-slate-200">{tr('الكمية', 'Qty')}</th>
+              <th className="px-3 py-3 w-[14%] text-center font-black border-e border-slate-200">{tr('السعر', 'Price')}</th>
+              <th className="px-4 py-3 w-[14%] text-end font-black">{tr('الصافي / الإجمالي', 'Net Total')}</th>
             </tr>
           </thead>
 
@@ -306,21 +306,21 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
                   }`}
                 >
                   {/* 1. [رمز المادة] Item Code / Barcode (22%) */}
-                  <td className="px-3 py-2 text-center align-middle border-l border-slate-200">
+                  <td className="px-3 py-2 text-center align-middle border-e border-slate-200">
                     <span className="font-mono text-xs font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200 tracking-wide inline-block">
                       {displayCode}
                     </span>
                   </td>
 
                   {/* 2. [اسم المادة] Item Name (38%) */}
-                  <td className="px-4 py-2 align-middle border-l border-slate-200">
+                  <td className="px-4 py-2 align-middle border-e border-slate-200">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-sm text-slate-900 leading-tight">
                         {item.name_ar}
                       </span>
                       {isItemReturn && (
                         <span className="bg-[#EF4444] text-white text-[10px] font-black px-1.5 py-0.5 rounded-md shrink-0">
-                          مرتجع
+                          {tr('مرتجع', 'Return')}
                         </span>
                       )}
                     </div>
@@ -331,7 +331,7 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
                         <span className="bg-amber-50 text-amber-900 border border-amber-300 text-[10px] font-bold px-1.5 py-0.2 rounded inline-flex items-center gap-1 shadow-2xs">
                           <Zap className="w-2.5 h-2.5 text-amber-600 fill-amber-500" />
                           <span>
-                            عرض باقة: {item.bundles_applied} × ({item.promo_qty} بسعر {item.promo_price?.toFixed(2)})
+                            {tr('عرض باقة', 'Bundle offer')}: {item.bundles_applied} × ({item.promo_qty} {tr('بسعر', 'for')} {item.promo_price?.toFixed(2)})
                           </span>
                         </span>
                       )}
@@ -339,14 +339,17 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
                       {Boolean(item.is_promo_active && item.promo_qty && (!item.bundles_applied || item.bundles_applied === 0) && !isItemReturn) && (
                         <span className="text-[10px] text-blue-700 font-semibold bg-blue-50 px-1.5 py-0.2 rounded border border-blue-200 inline-flex items-center gap-1">
                           <Zap className="w-2.5 h-2.5 text-blue-600" />
-                          <span>عرض: {item.promo_qty} بسعر {item.promo_price?.toFixed(2)} {settings.currency_symbol}</span>
+                          <span>
+                            {tr('عرض', 'Offer')}: {item.promo_qty} {tr('بسعر', 'for')} {item.promo_price?.toFixed(2)}{' '}
+                            {settings.currency_symbol}
+                          </span>
                         </span>
                       )}
 
                       {item.discount_amount > (item.promo_savings || 0) && (
                         <span className="text-emerald-700 font-bold bg-emerald-50 text-[10px] px-1.5 py-0.2 rounded inline-flex items-center gap-0.5 border border-emerald-200">
                           <Tag className="w-2.5 h-2.5 text-[#059669]" />
-                          خصم: -{(item.discount_amount - (item.promo_savings || 0)).toFixed(2)}
+                          {tr('خصم', 'Discount')}: -{(item.discount_amount - (item.promo_savings || 0)).toFixed(2)}
                         </span>
                       )}
                     </div>
@@ -354,13 +357,13 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
 
                   {/* 3. [الكمية] Quantity (12%) - Clickable with hover effect */}
                   <td
-                    className="px-3 py-2 text-center align-middle border-l border-slate-200 cursor-pointer hover:bg-blue-100/70 group transition-colors select-none"
+                    className="px-3 py-2 text-center align-middle border-e border-slate-200 cursor-pointer hover:bg-blue-100/70 group transition-colors select-none"
                     onClick={(e) => {
                       e.stopPropagation();
                       setEditingItem(item);
                       setIsQuantityModalOpen(true);
                     }}
-                    title="انقر لتعديل الكمية"
+                    title={tr('انقر لتعديل الكمية', 'Click to edit the quantity')}
                   >
                     <div className="flex items-center justify-center">
                       <span className="font-mono font-black text-sm text-blue-700 group-hover:text-blue-900 group-hover:scale-110 transition-transform px-2 py-0.5 rounded-md group-hover:bg-blue-50">
@@ -370,7 +373,7 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
                   </td>
 
                   {/* 4. [السعر] Unit Price (14%) */}
-                  <td className="px-3 py-2 text-center align-middle border-l border-slate-200">
+                  <td className="px-3 py-2 text-center align-middle border-e border-slate-200">
                     <span className="text-sm font-bold text-slate-800 font-mono">
                       {item.unit_price.toFixed(2)}
                     </span>
@@ -378,7 +381,7 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
 
                   {/* 5. [الصافي / الإجمالي] Total (14%) */}
                   <td
-                    className={`px-4 py-2 text-left font-black text-sm font-mono align-middle ${
+                    className={`px-4 py-2 text-end font-black text-sm font-mono align-middle ${
                       isItemReturn ? 'text-[#EF4444]' : 'text-slate-900'
                     }`}
                   >
@@ -394,7 +397,7 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
               className="bg-blue-50/40 hover:bg-blue-50/60 border-b border-slate-200 transition-colors"
             >
               {/* 1. رمز المادة (22%): Seamless Transparent Input Cell */}
-              <td className="px-2 py-2 text-center align-middle relative border-l border-slate-200">
+              <td className="px-2 py-2 text-center align-middle relative border-e border-slate-200">
                 <form onSubmit={handleFormSubmit} className="relative flex items-center justify-center w-full h-full">
                   <input
                     ref={inputRef}
@@ -413,11 +416,15 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
                     <div
                       className={`absolute ${
                         items.length > 2 ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
-                      } right-0 w-80 bg-white rounded-xl shadow-2xl border border-slate-200 z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 text-right animate-in fade-in zoom-in-95 duration-100`}
+                      } start-0 w-80 bg-white rounded-xl shadow-2xl border border-slate-200 z-50 max-h-72 overflow-y-auto divide-y divide-slate-100 text-start animate-in fade-in zoom-in-95 duration-100`}
                     >
                       <div className="px-3 py-1.5 bg-slate-50 text-[11px] font-bold text-slate-500 flex justify-between items-center">
-                        <span>نتائج البحث ({results.length})</span>
-                        <span className="text-[10px] text-slate-400">Enter للاختيار • Esc للإلغاء</span>
+                        <span>
+                          {tr('نتائج البحث', 'Search results')} ({results.length})
+                        </span>
+                        <span className="text-[10px] text-slate-400">
+                          {tr('Enter للاختيار • Esc للإلغاء', 'Enter to select • Esc to cancel')}
+                        </span>
                       </div>
                       {results.map((product, idx) => (
                         <div
@@ -433,7 +440,7 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
                           <div className="flex flex-col gap-0.5">
                             <span className="text-xs text-slate-900 font-bold">{product.name_ar}</span>
                             <span className="text-[10px] font-mono text-slate-500">
-                              {product.primary_barcode || product.sku || 'بدون باركود'}
+                              {product.primary_barcode || product.sku || tr('بدون باركود', 'No barcode')}
                             </span>
                           </div>
                           <div className="flex items-center gap-2">
@@ -452,12 +459,12 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
               </td>
 
               {/* 2. اسم المادة (38%): Clean Empty Cell */}
-              <td className="px-4 py-2 align-middle border-l border-slate-200">
+              <td className="px-4 py-2 align-middle border-e border-slate-200">
                 &nbsp;
               </td>
 
               {/* 3. الكمية (12%): Multiplier indicator if typed, else clean empty */}
-              <td className="px-3 py-2 text-center align-middle border-l border-slate-200">
+              <td className="px-3 py-2 text-center align-middle border-e border-slate-200">
                 {parsedQuery.hasMultiplier ? (
                   <span className="font-mono text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 inline-block">
                     ×{parsedQuery.multiplier}
@@ -468,12 +475,12 @@ export const CartTable: React.FC<CartTableProps> = ({ searchInputRef }) => {
               </td>
 
               {/* 4. السعر (14%): Clean Empty Cell */}
-              <td className="px-3 py-2 text-center align-middle border-l border-slate-200">
+              <td className="px-3 py-2 text-center align-middle border-e border-slate-200">
                 <span className="font-mono text-xs text-slate-300">-</span>
               </td>
 
               {/* 5. الصافي / الإجمالي (14%): Clean Empty Cell */}
-              <td className="px-4 py-2 text-left align-middle">
+              <td className="px-4 py-2 text-end align-middle">
                 <span className="font-mono text-xs text-slate-300">-</span>
               </td>
             </tr>

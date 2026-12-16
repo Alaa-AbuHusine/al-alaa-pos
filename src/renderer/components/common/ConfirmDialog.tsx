@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal } from './Modal';
 import { Button } from './Button';
 import { AlertTriangle } from 'lucide-react';
+import { useTranslation } from '../../i18n';
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -21,11 +22,12 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   title,
   description,
-  confirmText = 'تأكيد',
-  cancelText = 'إلغاء',
+  confirmText,
+  cancelText,
   variant = 'danger',
   loading = false,
 }) => {
+  const { tr } = useTranslation();
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="md">
       <div className="flex flex-col items-center text-center gap-4 py-2">
@@ -35,10 +37,10 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         <p className="text-sm text-slate-600 leading-relaxed">{description}</p>
         <div className="flex items-center justify-end gap-3 w-full mt-4">
           <Button variant="outline" onClick={onClose} disabled={loading}>
-            {cancelText}
+            {cancelText ?? tr('إلغاء', 'Cancel')}
           </Button>
           <Button variant={variant} onClick={onConfirm} loading={loading}>
-            {confirmText}
+            {confirmText ?? tr('تأكيد', 'Confirm')}
           </Button>
         </div>
       </div>

@@ -12,7 +12,7 @@ interface DiscountModalProps {
 }
 
 export const DiscountModal: React.FC<DiscountModalProps> = ({ isOpen, onClose }) => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { invoiceDiscountType, invoiceDiscountValue, setInvoiceDiscount } = usePosCartStore();
 
   const [type, setType] = useState<DiscountType>('PERCENTAGE');
@@ -48,7 +48,7 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({ isOpen, onClose })
             }`}
           >
             <Percent className="w-4 h-4" />
-            <span>نسبة مئوية (%)</span>
+            <span>{tr('نسبة مئوية (%)', 'Percentage (%)')}</span>
           </button>
 
           <button
@@ -58,13 +58,13 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({ isOpen, onClose })
             }`}
           >
             <DollarSign className="w-4 h-4" />
-            <span>مبلغ ثابت (Fixed)</span>
+            <span>{tr('مبلغ ثابت', 'Fixed amount')}</span>
           </button>
         </div>
 
         {/* Value Input */}
-        <div className="flex flex-col gap-1 text-right">
-          <label className="text-xs font-bold text-slate-700">قيمة الخصم</label>
+        <div className="flex flex-col gap-1 text-start">
+          <label className="text-xs font-bold text-slate-700">{tr('قيمة الخصم', 'Discount value')}</label>
           <input
             type="number"
             min="0"
@@ -94,7 +94,7 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({ isOpen, onClose })
         {/* Action Buttons */}
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <Button variant="outline" onClick={handleClear} className="text-rose-600">
-            إلغاء الخصم
+            {tr('إلغاء الخصم', 'Remove discount')}
           </Button>
 
           <Button
@@ -103,7 +103,7 @@ export const DiscountModal: React.FC<DiscountModalProps> = ({ isOpen, onClose })
             icon={<Check className="w-4 h-4" />}
             className="flex-1 font-bold"
           >
-            تطبيق الخصم
+            {tr('تطبيق الخصم', 'Apply discount')}
           </Button>
         </div>
       </div>

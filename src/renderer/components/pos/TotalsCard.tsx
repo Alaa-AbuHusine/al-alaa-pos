@@ -54,7 +54,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
   onOpenShiftClose,
   onExitApp,
 }) => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { items, heldSales, getTotals, exchangeInvoiceNumber } = usePosCartStore();
   const { settings } = useSettingsStore();
   const { setCurrentRoute } = useUiStore();
@@ -85,7 +85,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
     if (onExitApp) {
       onExitApp();
     } else {
-      if (window.confirm('هل أنت متأكد من رغبتك في إغلاق برنامج نقاط البيع؟')) {
+      if (window.confirm(tr('هل أنت متأكد من رغبتك في إغلاق برنامج نقاط البيع؟', 'Are you sure you want to close the POS application?'))) {
         if (window.api?.system?.quit) {
           window.api.system.quit();
         } else {
@@ -112,10 +112,10 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                 onClick={onDeleteLastItem}
                 disabled={isCartEmpty}
                 className="flex flex-col items-center justify-center p-2 bg-white hover:bg-rose-50 disabled:opacity-40 disabled:hover:bg-white border border-slate-200 hover:border-rose-300 rounded-xl text-xs font-bold text-slate-800 hover:text-rose-600 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
-                title="حذف آخر صنف بالكامل من الفاتورة (F7)"
+                title={tr('حذف آخر صنف بالكامل من الفاتورة (F7)', 'Remove the last item from the invoice (F7)')}
               >
                 <Delete className="w-4.5 h-4.5 text-[#EF4444] group-hover:scale-110 transition-transform" />
-                <span className="text-[10.5px] leading-tight font-bold">حذف الأخير</span>
+                <span className="text-[10.5px] leading-tight font-bold">{tr('حذف الأخير', 'Delete Last')}</span>
               </button>
 
               {/* 2. إرجاع مادة (F3) */}
@@ -124,10 +124,10 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                 onClick={onOpenReturnModal}
                 disabled={isCartEmpty}
                 className="flex flex-col items-center justify-center p-2 bg-white hover:bg-rose-50 disabled:opacity-40 disabled:hover:bg-white border border-slate-200 hover:border-rose-300 rounded-xl text-xs font-bold text-slate-800 hover:text-rose-600 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
-                title="إرجاع مادة من الفاتورة (F3)"
+                title={tr('إرجاع مادة من الفاتورة (F3)', 'Return an item from an invoice (F3)')}
               >
                 <RotateCcw className="w-4.5 h-4.5 text-[#EF4444] group-hover:scale-110 transition-transform" />
-                <span className="text-[10.5px] leading-tight font-bold">إرجاع (F3)</span>
+                <span className="text-[10.5px] leading-tight font-bold">{tr('إرجاع (F3)', 'Return (F3)')}</span>
               </button>
 
               {/* 3. انتظار (F8) - Dynamic Unified Hold & Recall with Counter Badge */}
@@ -145,7 +145,11 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                     ? 'bg-amber-50 hover:bg-amber-100/80 border-amber-300 text-amber-900'
                     : 'bg-white hover:bg-blue-50 border-slate-200 hover:border-blue-300 text-slate-800 hover:text-blue-700'
                 }`}
-                title={!isCartEmpty ? 'وضع الفاتورة الحالية في الانتظار (F8)' : 'استرجاع فواتير الانتظار (F8)'}
+                title={
+                  !isCartEmpty
+                    ? tr('وضع الفاتورة الحالية في الانتظار (F8)', 'Put the current invoice on hold (F8)')
+                    : tr('استرجاع فواتير الانتظار (F8)', 'Recall held invoices (F8)')
+                }
               >
                 {heldSales.length > 0 && (
                   <span className="absolute -top-1 -right-1 bg-amber-500 text-slate-950 font-mono text-[9px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-xs border-2 border-white animate-pulse z-10">
@@ -157,7 +161,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                     heldSales.length > 0 && isCartEmpty ? 'text-amber-600' : 'text-[#1D4ED8]'
                   }`}
                 />
-                <span className="text-[10.5px] leading-tight font-bold">انتظار (F8)</span>
+                <span className="text-[10.5px] leading-tight font-bold">{tr('انتظار (F8)', 'Hold (F8)')}</span>
               </button>
 
               {/* 4. خصم (F6) */}
@@ -166,10 +170,10 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                 onClick={onOpenDiscount}
                 disabled={isCartEmpty}
                 className="flex flex-col items-center justify-center p-2 bg-white hover:bg-amber-50 disabled:opacity-40 disabled:hover:bg-white border border-slate-200 hover:border-amber-300 rounded-xl text-xs font-bold text-slate-800 hover:text-amber-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
-                title="خصم على الفاتورة (F6)"
+                title={tr('خصم على الفاتورة (F6)', 'Invoice discount (F6)')}
               >
                 <Tag className="w-4.5 h-4.5 text-[#F59E0B] group-hover:scale-110 transition-transform" />
-                <span className="text-[10.5px] leading-tight font-bold">خصم (F6)</span>
+                <span className="text-[10.5px] leading-tight font-bold">{tr('خصم (F6)', 'Discount (F6)')}</span>
               </button>
 
               {/* 5. استبدال (F10) */}
@@ -181,12 +185,12 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                     ? 'bg-[#F97316] border-[#F97316] text-white shadow-md'
                     : 'bg-white hover:bg-orange-50/70 border-slate-200 hover:border-orange-300 text-slate-800 hover:text-[#F97316]'
                 }`}
-                title="استبدال مادة (F10)"
+                title={tr('استبدال مادة (F10)', 'Exchange an item (F10)')}
               >
                 <ArrowLeftRight
                   className={`w-4.5 h-4.5 group-hover:scale-110 transition-transform ${isExchange ? 'text-white' : 'text-[#F97316]'}`}
                 />
-                <span className="text-[10.5px] leading-tight font-bold">استبدال (F10)</span>
+                <span className="text-[10.5px] leading-tight font-bold">{tr('استبدال (F10)', 'Exchange (F10)')}</span>
               </button>
 
               {/* 6. إغلاق الكاش (Shift Settlement) - Spans 2 Columns for Balanced Layout */}
@@ -194,10 +198,10 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                 type="button"
                 onClick={onOpenShiftClose}
                 className="col-span-2 flex flex-col items-center justify-center p-2 bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl text-xs font-bold text-slate-800 hover:text-indigo-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
-                title="إغلاق الكاش وتسوية الوردية وطباعة التقرير"
+                title={tr('إغلاق الكاش وتسوية الوردية وطباعة التقرير', 'Close the till, settle the shift and print the report')}
               >
                 <Lock className="w-4.5 h-4.5 text-indigo-600 group-hover:scale-110 transition-transform" />
-                <span className="text-[10.5px] leading-tight font-bold">إغلاق الكاش</span>
+                <span className="text-[10.5px] leading-tight font-bold">{tr('إغلاق الكاش', 'Close Till')}</span>
               </button>
 
               {/* 7. خروج من البرنامج */}
@@ -205,10 +209,10 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                 type="button"
                 onClick={handleExitClick}
                 className="flex flex-col items-center justify-center p-2 bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-300 rounded-xl text-xs font-bold text-slate-800 hover:text-rose-600 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
-                title="إغلاق وتأكيد الخروج من برنامج نقاط البيع"
+                title={tr('إغلاق وتأكيد الخروج من برنامج نقاط البيع', 'Close and exit the POS application')}
               >
                 <Power className="w-4.5 h-4.5 text-rose-600 group-hover:scale-110 transition-transform" />
-                <span className="text-[10.5px] leading-tight font-bold">خروج</span>
+                <span className="text-[10.5px] leading-tight font-bold">{tr('خروج', 'Exit')}</span>
               </button>
             </div>
           )}
@@ -224,7 +228,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                   className="flex flex-col items-center justify-center p-2 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-xs font-bold text-slate-800 hover:text-blue-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
                 >
                   <Package className="w-4.5 h-4.5 text-blue-600 group-hover:scale-110 transition-transform" />
-                  <span className="text-[10.5px] leading-tight font-bold">المنتجات</span>
+                  <span className="text-[10.5px] leading-tight font-bold">{tr('المنتجات', 'Products')}</span>
                 </button>
               )}
 
@@ -236,7 +240,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                   className="flex flex-col items-center justify-center p-2 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-xl text-xs font-bold text-slate-800 hover:text-amber-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
                 >
                   <Boxes className="w-4.5 h-4.5 text-amber-600 group-hover:scale-110 transition-transform" />
-                  <span className="text-[10.5px] leading-tight font-bold">المخزون</span>
+                  <span className="text-[10.5px] leading-tight font-bold">{tr('المخزون', 'Inventory')}</span>
                 </button>
               )}
 
@@ -248,7 +252,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                   className="flex flex-col items-center justify-center p-2 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-xs font-bold text-slate-800 hover:text-emerald-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
                 >
                   <Receipt className="w-4.5 h-4.5 text-emerald-600 group-hover:scale-110 transition-transform" />
-                  <span className="text-[10.5px] leading-tight font-bold">المبيعات</span>
+                  <span className="text-[10.5px] leading-tight font-bold">{tr('المبيعات', 'Sales')}</span>
                 </button>
               )}
 
@@ -260,7 +264,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                   className="flex flex-col items-center justify-center p-2 bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-300 rounded-xl text-xs font-bold text-slate-800 hover:text-purple-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
                 >
                   <UserCheck className="w-4.5 h-4.5 text-purple-600 group-hover:scale-110 transition-transform" />
-                  <span className="text-[10.5px] leading-tight font-bold">العملاء والديون</span>
+                  <span className="text-[10.5px] leading-tight font-bold">{tr('العملاء والديون', 'Customers & Debts')}</span>
                 </button>
               )}
 
@@ -272,7 +276,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                   className="flex flex-col items-center justify-center p-2 bg-white hover:bg-cyan-50 border border-slate-200 hover:border-cyan-300 rounded-xl text-xs font-bold text-slate-800 hover:text-cyan-700 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
                 >
                   <Users className="w-4.5 h-4.5 text-cyan-600 group-hover:scale-110 transition-transform" />
-                  <span className="text-[10.5px] leading-tight font-bold">المستخدمين</span>
+                  <span className="text-[10.5px] leading-tight font-bold">{tr('المستخدمين', 'Users')}</span>
                 </button>
               )}
 
@@ -284,7 +288,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                   className="flex flex-col items-center justify-center p-2 bg-white hover:bg-slate-100 border border-slate-200 hover:border-slate-400 rounded-xl text-xs font-bold text-slate-800 hover:text-slate-900 transition-all shadow-2xs active:scale-95 gap-1 group cursor-pointer"
                 >
                   <Settings className="w-4.5 h-4.5 text-slate-600 group-hover:scale-110 transition-transform" />
-                  <span className="text-[10.5px] leading-tight font-bold">الإعدادات</span>
+                  <span className="text-[10.5px] leading-tight font-bold">{tr('الإعدادات', 'Settings')}</span>
                 </button>
               )}
             </div>
@@ -300,7 +304,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                   className="flex flex-col items-center justify-center p-3 bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-xs font-bold text-slate-800 hover:text-blue-700 transition-all shadow-2xs active:scale-95 gap-1.5 group cursor-pointer"
                 >
                   <BarChart3 className="w-5 h-5 text-blue-600 group-hover:scale-110 transition-transform" />
-                  <span className="text-xs leading-tight font-bold">التقارير والمؤشرات</span>
+                  <span className="text-xs leading-tight font-bold">{tr('التقارير والمؤشرات', 'Reports & KPIs')}</span>
                 </button>
               )}
 
@@ -311,7 +315,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                   className="flex flex-col items-center justify-center p-3 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-xs font-bold text-slate-800 hover:text-emerald-700 transition-all shadow-2xs active:scale-95 gap-1.5 group cursor-pointer"
                 >
                   <TrendingUp className="w-5 h-5 text-emerald-600 group-hover:scale-110 transition-transform" />
-                  <span className="text-xs leading-tight font-bold">تقرير حركة المبيعات</span>
+                  <span className="text-xs leading-tight font-bold">{tr('تقرير حركة المبيعات', 'Sales Activity Report')}</span>
                 </button>
               )}
             </div>
@@ -329,7 +333,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            الرئيسية
+            {tr('الرئيسية', 'Main')}
           </button>
           <button
             type="button"
@@ -340,7 +344,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            أخرى
+            {tr('أخرى', 'More')}
           </button>
           <button
             type="button"
@@ -351,7 +355,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
           >
-            تقارير
+            {tr('تقارير', 'Reports')}
           </button>
         </div>
       </div>
@@ -460,7 +464,7 @@ export const TotalsCard: React.FC<TotalsCardProps> = ({
                   netBalance >= 0 ? 'bg-emerald-400/20 text-emerald-300' : 'bg-amber-400/20 text-amber-300'
                 }`}
               >
-                {netBalance >= 0 ? 'مطلوب دفعه' : 'رصيد دائن متبقي'}
+                {netBalance >= 0 ? tr('مطلوب دفعه', 'To pay') : tr('رصيد دائن متبقي', 'Credit remaining')}
               </span>
             )}
           </div>

@@ -10,7 +10,7 @@ import { ProductModal } from '../components/products/ProductModal';
 import { Plus, Search, Edit2, Trash2, Tag, Check, X, AlertTriangle, Zap } from 'lucide-react';
 
 export const ProductsPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, tr, language } = useTranslation();
   const { settings } = useSettingsStore();
   const { showToast } = useUiStore();
 
@@ -85,14 +85,14 @@ export const ProductsPage: React.FC = () => {
       if (window.api?.products) {
         const res = await window.api.products.delete(deletingProductId);
         if (res.success) {
-          showToast('تم تعطيل المنتج بنجاح', 'success');
+          showToast(tr('تم تعطيل المنتج بنجاح', 'Product deactivated'), 'success');
           fetchProducts();
         } else {
-          showToast(res.error || 'فشل حذف المنتج', 'error');
+          showToast(res.error || tr('فشل حذف المنتج', 'Failed to delete the product'), 'error');
         }
       }
     } catch (err: any) {
-      showToast(err.message || 'فشل حذف المنتج', 'error');
+      showToast(err.message || tr('فشل حذف المنتج', 'Failed to delete the product'), 'error');
     } finally {
       setDeletingProductId(null);
     }
@@ -104,7 +104,7 @@ export const ProductsPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-black text-slate-900">{t('products_catalog')}</h2>
-          <p className="text-xs text-slate-500 mt-0.5">إدارة قائمة الأصناف، الأسعار، والباركودات</p>
+          <p className="text-xs text-slate-500 mt-0.5">{tr('إدارة قائمة الأصناف، الأسعار، والباركودات', 'Manage items, prices and barcodes')}</p>
         </div>
 
         <Button
@@ -147,24 +147,24 @@ export const ProductsPage: React.FC = () => {
       {/* Products Table */}
       <div className="flex-1 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
         <div className="flex-1 overflow-y-auto">
-          <table className="w-full text-right border-collapse">
+          <table className="w-full text-start border-collapse">
             <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-slate-200 backdrop-blur-xs">
               <tr>
-                <th className="px-4 py-3">رمز المنتج (SKU)</th>
+                <th className="px-4 py-3">{tr('رمز المنتج (SKU)', 'SKU')}</th>
                 <th className="px-4 py-3">{t('product_name_ar')}</th>
-                <th className="px-4 py-3">التصنيف</th>
+                <th className="px-4 py-3">{tr('التصنيف', 'Category')}</th>
                 <th className="px-4 py-3">{t('cost_price')}</th>
                 <th className="px-4 py-3">{t('selling_price')}</th>
                 <th className="px-4 py-3 text-center">{t('stock_qty')}</th>
                 <th className="px-4 py-3 text-center">{t('active_status')}</th>
-                <th className="px-4 py-3 text-left">إجراءات</th>
+                <th className="px-4 py-3 text-end">{tr('إجراءات', 'Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
               {products.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-12 text-center text-slate-400">
-                    لا توجد منتجات مطابقة للبحث
+                    {tr('لا توجد منتجات مطابقة للبحث', 'No products match your search')}
                   </td>
                 </tr>
               ) : (
@@ -178,13 +178,16 @@ export const ProductsPage: React.FC = () => {
                         <div className="mt-1">
                           <span className="bg-amber-50 text-amber-900 border border-amber-300 text-[10px] font-bold px-1.5 py-0.5 rounded-md inline-flex items-center gap-1">
                             <Zap className="w-2.5 h-2.5 text-amber-600 fill-amber-500" />
-                            <span>عرض باقة: {p.promo_qty} بسعر {p.promo_price?.toFixed(2)} {settings.currency_symbol}</span>
+                            <span>
+                              {tr('عرض باقة', 'Bundle offer')}: {p.promo_qty} {tr('بسعر', 'for')} {p.promo_price?.toFixed(2)}{' '}
+                              {settings.currency_symbol}
+                            </span>
                           </span>
                         </div>
                       )}
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-600">
-                      {p.category_name_ar || '-'}
+                      {(language === 'ar' ? p.category_name_ar : p.category_name_en || p.category_name_ar) || '-'}
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-500">
                       {p.cost_price.toFixed(2)} {settings.currency_symbol}
@@ -193,7 +196,7 @@ export const ProductsPage: React.FC = () => {
                       <div>{p.selling_price.toFixed(2)} {settings.currency_symbol}</div>
                       {Boolean(p.is_promo_active && p.promo_qty && p.promo_price !== null && p.promo_price !== undefined) && (
                         <div className="text-[10px] text-amber-700 font-bold font-sans">
-                          ({p.promo_qty} بـ {p.promo_price?.toFixed(2)})
+                          ({p.promo_qty} {tr('بـ', 'for')} {p.promo_price?.toFixed(2)})
                         </div>
                       )}
                     </td>
@@ -209,7 +212,7 @@ export const ProductsPage: React.FC = () => {
                           {p.stock_quantity}
                         </span>
                       ) : (
-                        <span className="text-xs text-slate-400">غير متتبع</span>
+                        <span className="text-xs text-slate-400">{tr('غير متتبع', 'Not tracked')}</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-center">
@@ -233,19 +236,19 @@ export const ProductsPage: React.FC = () => {
                         )}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-left">
+                    <td className="px-4 py-3 text-end">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => handleOpenEdit(p)}
                           className="p-1.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          title="تعديل المنتج"
+                          title={tr('تعديل المنتج', 'Edit product')}
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setDeletingProductId(p.id)}
                           className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                          title="تعطيل / حذف"
+                          title={tr('تعطيل / حذف', 'Deactivate / delete')}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -273,9 +276,12 @@ export const ProductsPage: React.FC = () => {
         isOpen={Boolean(deletingProductId)}
         onClose={() => setDeletingProductId(null)}
         onConfirm={handleDeleteConfirm}
-        title="تأكيد تعطيل المنتج"
-        description="هل أنت متأكد من تعطيل هذا المنتج؟ لن يظهر في شاشة البيع، ولكن ستظل سجلات المبيعات السابقة محفوظة."
-        confirmText="تعطيل المنتج"
+        title={tr('تأكيد تعطيل المنتج', 'Confirm Product Deactivation')}
+        description={tr(
+          'هل أنت متأكد من تعطيل هذا المنتج؟ لن يظهر في شاشة البيع، ولكن ستظل سجلات المبيعات السابقة محفوظة.',
+          'Are you sure you want to deactivate this product? It will no longer appear on the sale screen, but past sales records are kept.'
+        )}
+        confirmText={tr('تعطيل المنتج', 'Deactivate')}
       />
     </div>
   );

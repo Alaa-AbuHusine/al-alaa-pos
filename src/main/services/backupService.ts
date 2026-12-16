@@ -29,7 +29,7 @@ export class BackupService {
     } catch (err: any) {
       return {
         success: false,
-        error: err.message || 'فشل إنشاء نسخة احتياطية',
+        error: err.message || 'فشل إنشاء نسخة احتياطية / Backup failed',
       };
     }
   }
@@ -73,7 +73,7 @@ export class BackupService {
     } catch (err: any) {
       return {
         success: false,
-        error: err.message || 'فشل استعادة النسخة الاحتياطية',
+        error: err.message || 'فشل استعادة النسخة الاحتياطية / Restore failed',
       };
     }
   }

@@ -1,14 +1,15 @@
 import { IDatabase } from '../../main/database/connection';
 import { DailyReportSummary, ProductSaleReportItem } from '../../shared/types/models.types';
 import { roundMoney } from '../../domain/calculationEngine';
+import { localDaysToDbRange } from '../../shared/utils/dateTime';
 
 export class ReportService {
   constructor(private db: IDatabase) {}
 
   getDailySummary(dateStr: string): DailyReportSummary {
     const targetDate = dateStr.trim();
-    const startOfDay = `${targetDate} 00:00:00`;
-    const endOfDay = `${targetDate} 23:59:59`;
+    // created_at is stored in UTC: query the UTC range that covers the local day.
+    const [startOfDay, endOfDay] = localDaysToDbRange(targetDate);
 
     const salesSql = `
       SELECT
@@ -41,8 +42,7 @@ export class ReportService {
   }
 
   getProductSales(startDate: string, endDate: string): ProductSaleReportItem[] {
-    const start = `${startDate} 00:00:00`;
-    const end = `${endDate} 23:59:59`;
+    const [start, end] = localDaysToDbRange(startDate, endDate);
 
     const sql = `
       SELECT

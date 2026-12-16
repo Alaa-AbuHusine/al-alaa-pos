@@ -15,6 +15,7 @@ import { UsersPage } from './pages/UsersPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { AccessDeniedPage } from './pages/AccessDeniedPage';
 import { ToastContainer } from './components/common/ToastContainer';
+import { trNow } from './i18n';
 
 export const App: React.FC = () => {
   const { isAuthenticated, isLoading, checkSession, hasPermission } = useAuthStore();
@@ -30,7 +31,7 @@ export const App: React.FC = () => {
     return (
       <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-900 text-white">
         <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4" />
-        <span className="text-sm font-bold text-slate-300">جاري تحميل نظام نقاط البيع...</span>
+        <span className="text-sm font-bold text-slate-300">{trNow('جاري تحميل نظام نقاط البيع...', 'Loading the POS system...')}</span>
       </div>
     );
   }

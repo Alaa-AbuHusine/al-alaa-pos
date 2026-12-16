@@ -24,7 +24,7 @@ export class UserService {
       if (!validation.success) {
         return {
           success: false,
-          error: validation.error.errors.map((e) => e.message).join(', '),
+          error: validation.error.errors.map((e) => e.message).join('\n'),
         };
       }
 
@@ -40,7 +40,7 @@ export class UserService {
 
       return { success: true, user };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل إنشاء المستخدم' };
+      return { success: false, error: err.message || 'فشل إنشاء المستخدم / Failed to create the user' };
     }
   }
 
@@ -58,7 +58,7 @@ export class UserService {
 
       return { success: true, user };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل تحديث بيانات المستخدم' };
+      return { success: false, error: err.message || 'فشل تحديث بيانات المستخدم / Failed to update the user' };
     }
   }
 
@@ -66,7 +66,7 @@ export class UserService {
     try {
       const existing = this.userRepo.getById(id);
       if (!existing) {
-        return { success: false, error: 'المستخدم غير موجود' };
+        return { success: false, error: 'المستخدم غير موجود / User not found' };
       }
 
       this.userRepo.delete(id);
@@ -81,7 +81,7 @@ export class UserService {
 
       return { success: true };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل حذف المستخدم' };
+      return { success: false, error: err.message || 'فشل حذف المستخدم / Failed to delete the user' };
     }
   }
 
@@ -111,7 +111,7 @@ export class UserService {
 
       return { success: true };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل تحديث صلاحيات الدور' };
+      return { success: false, error: err.message || 'فشل تحديث صلاحيات الدور / Failed to update role permissions' };
     }
   }
 }

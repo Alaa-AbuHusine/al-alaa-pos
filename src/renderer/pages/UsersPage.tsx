@@ -1,5 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { useTranslation } from '../i18n';
+import { useTranslation, localizeMessage } from '../i18n';
+
+/** Arabic labels for the permission categories stored in the database (in English). */
+const PERMISSION_CATEGORY_AR: Record<string, string> = {
+  Products: 'المنتجات',
+  Inventory: 'المخزون',
+  Sales: 'المبيعات',
+  Discounts: 'الخصومات',
+  Users: 'المستخدمين',
+  Reports: 'التقارير',
+  Customers: 'العملاء والديون',
+  Settings: 'الإعدادات',
+};
 import { useUiStore } from '../stores/uiStore';
 import { useAuthStore } from '../stores/authStore';
 import { UserSummary, Role, Permission } from '../../shared/types/models.types';
@@ -21,7 +33,8 @@ import {
 } from 'lucide-react';
 
 export const UsersPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, tr, language } = useTranslation();
+  const roleLabel = (name?: string) => (name === 'ADMIN' ? tr('مدير النظام', 'Administrator') : tr('الكاشير', 'Cashier'));
   const { showToast } = useUiStore();
   const { user: currentUser } = useAuthStore();
 
@@ -116,15 +129,21 @@ export const UsersPage: React.FC = () => {
           permissions: permsToSave,
         });
         if (res.success) {
-          showToast(`تم حفظ صلاحيات دور (${selectedRole.name === 'ADMIN' ? 'مدير النظام' : 'الكاشير'}) بنجاح`, 'success');
+          showToast(
+            tr(
+              `تم حفظ صلاحيات دور (${roleLabel(selectedRole.name)}) بنجاح`,
+              `Permissions saved for the ${roleLabel(selectedRole.name)} role`
+            ),
+            'success'
+          );
           await loadData();
           await useAuthStore.getState().refreshPermissions();
         } else {
-          showToast(res.error || 'فشل حفظ الصلاحيات', 'error');
+          showToast(res.error || tr('فشل حفظ الصلاحيات', 'Failed to save permissions'), 'error');
         }
       }
     } catch (err: any) {
-      showToast(err.message || 'حدث خطأ أثناء حفظ الصلاحيات', 'error');
+      showToast(err.message || tr('حدث خطأ أثناء حفظ الصلاحيات', 'An error occurred while saving permissions'), 'error');
     } finally {
       setSavingPermissions(false);
     }
@@ -153,7 +172,13 @@ export const UsersPage: React.FC = () => {
 
   const handleOpenDelete = (user: UserSummary) => {
     if (currentUser && (currentUser.id === user.id || currentUser.username === user.username)) {
-      showToast('لا يمكن حذف الحساب المسجل به حالياً لتجنب الإغلاق الذاتي للنظام', 'warning');
+      showToast(
+        tr(
+          'لا يمكن حذف الحساب المسجل به حالياً لتجنب الإغلاق الذاتي للنظام',
+          'You cannot delete the account you are logged in with'
+        ),
+        'warning'
+      );
       return;
     }
     setUserToDelete(user);
@@ -167,16 +192,16 @@ export const UsersPage: React.FC = () => {
       if (window.api?.users?.delete) {
         const res = await window.api.users.delete(userToDelete.id);
         if (res.success) {
-          showToast(`تم حذف المستخدم (${userToDelete.display_name}) بنجاح`, 'success');
+          showToast(tr(`تم حذف المستخدم (${userToDelete.display_name}) بنجاح`, `User (${userToDelete.display_name}) deleted`), 'success');
           setIsDeleteModalOpen(false);
           setUserToDelete(null);
           loadData();
         } else {
-          showToast(res.error || 'فشل حذف المستخدم', 'error');
+          showToast(res.error || tr('فشل حذف المستخدم', 'Failed to delete the user'), 'error');
         }
       }
     } catch (err: any) {
-      showToast(err.message || 'حدث خطأ أثناء الحذف', 'error');
+      showToast(err.message || tr('حدث خطأ أثناء الحذف', 'An error occurred while deleting'), 'error');
     } finally {
       setDeleting(false);
     }
@@ -185,7 +210,7 @@ export const UsersPage: React.FC = () => {
   const handleSaveUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!displayName.trim()) {
-      showToast('الاسم الظاهر مطلوب', 'error');
+      showToast(tr('الاسم الظاهر مطلوب', 'Display name is required'), 'error');
       return;
     }
 
@@ -200,15 +225,15 @@ export const UsersPage: React.FC = () => {
           active,
         });
         if (res.success) {
-          showToast('تم تحديث بيانات المستخدم بنجاح', 'success');
+          showToast(tr('تم تحديث بيانات المستخدم بنجاح', 'User updated'), 'success');
           loadData();
           setIsModalOpen(false);
         } else {
-          showToast(res.error || 'فشل التحديث', 'error');
+          showToast(res.error || tr('فشل التحديث', 'Update failed'), 'error');
         }
       } else {
         if (!username.trim() || !password.trim()) {
-          showToast('الرقم الوظيفي وكلمة المرور مطلوبة', 'error');
+          showToast(tr('الرقم الوظيفي وكلمة المرور مطلوبة', 'Employee ID and password are required'), 'error');
           return;
         }
         const res = await window.api.users.create({
@@ -218,15 +243,15 @@ export const UsersPage: React.FC = () => {
           role_id: roleId,
         });
         if (res.success) {
-          showToast('تم إنشاء حساب المستخدم بنجاح', 'success');
+          showToast(tr('تم إنشاء حساب المستخدم بنجاح', 'User account created'), 'success');
           loadData();
           setIsModalOpen(false);
         } else {
-          showToast(res.error || 'فشل إنشاء المستخدم', 'error');
+          showToast(res.error || tr('فشل إنشاء المستخدم', 'Failed to create the user'), 'error');
         }
       }
     } catch (err: any) {
-      showToast(err.message || 'حدث خطأ', 'error');
+      showToast(err.message || tr('حدث خطأ', 'An error occurred'), 'error');
     } finally {
       setLoading(false);
     }
@@ -242,7 +267,10 @@ export const UsersPage: React.FC = () => {
         <div>
           <h2 className="text-xl font-black text-slate-900">{t('users_title')}</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            إدارة حسابات الكاشير ومدير النظام وتخصيص مصفوفة الصلاحيات
+            {tr(
+              'إدارة حسابات الكاشير ومدير النظام وتخصيص مصفوفة الصلاحيات',
+              'Manage cashier and admin accounts and customise the permission matrix'
+            )}
           </p>
         </div>
 
@@ -258,22 +286,22 @@ export const UsersPage: React.FC = () => {
           <div className="px-5 py-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
             <h3 className="font-bold text-sm text-slate-800 flex items-center gap-2">
               <Users className="w-4 h-4 text-blue-600" />
-              <span>قائمة المستخدمين والموظفين</span>
+              <span>{tr('قائمة المستخدمين والموظفين', 'Users & Staff')}</span>
             </h3>
             <span className="text-xs text-slate-500 font-bold bg-white px-2.5 py-1 rounded-full border border-slate-200">
-              {users.length} مستخدمين
+              {users.length} {tr('مستخدمين', 'users')}
             </span>
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            <table className="w-full text-right border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead className="bg-slate-50/70 text-xs font-bold text-slate-500 uppercase sticky top-0 border-b border-slate-200">
                 <tr>
-                  <th className="px-4 py-3">الاسم الظاهر</th>
-                  <th className="px-4 py-3">الرقم الوظيفي</th>
-                  <th className="px-4 py-3">الدور</th>
+                  <th className="px-4 py-3">{tr('الاسم الظاهر', 'Display Name')}</th>
+                  <th className="px-4 py-3">{tr('الرقم الوظيفي', 'Employee ID')}</th>
+                  <th className="px-4 py-3">{tr('الدور', 'Role')}</th>
                   <th className="px-4 py-3 text-center">{t('active_status')}</th>
-                  <th className="px-4 py-3 text-center">إجراءات</th>
+                  <th className="px-4 py-3 text-center">{tr('إجراءات', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
@@ -286,7 +314,7 @@ export const UsersPage: React.FC = () => {
                         {isCurrent && (
                           <span className="text-[10px] text-blue-600 font-bold flex items-center gap-0.5 mt-0.5">
                             <BadgeCheck className="w-3 h-3" />
-                            حسابك الحالي
+                            {tr('حسابك الحالي', 'You')}
                           </span>
                         )}
                       </td>
@@ -301,7 +329,7 @@ export const UsersPage: React.FC = () => {
                               : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                           }`}
                         >
-                          {u.role_name === 'ADMIN' ? 'مدير النظام (Admin)' : 'كاشير (Cashier)'}
+                          {roleLabel(u.role_name)}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-center">
@@ -321,7 +349,7 @@ export const UsersPage: React.FC = () => {
                           <button
                             onClick={() => handleOpenEdit(u)}
                             className="p-1.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors border border-transparent hover:border-blue-200"
-                            title="تعديل المستخدم"
+                            title={tr('تعديل المستخدم', 'Edit user')}
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
@@ -333,7 +361,11 @@ export const UsersPage: React.FC = () => {
                                 ? 'text-slate-300 border-transparent cursor-not-allowed'
                                 : 'text-slate-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200'
                             }`}
-                            title={isCurrent ? 'لا يمكن حذف الحساب المسجل به حالياً' : 'حذف المستخدم'}
+                            title={
+                              isCurrent
+                                ? tr('لا يمكن حذف الحساب المسجل به حالياً', 'You cannot delete the account you are logged in with')
+                                : tr('حذف المستخدم', 'Delete user')
+                            }
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -352,7 +384,7 @@ export const UsersPage: React.FC = () => {
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 className="font-bold text-sm text-slate-800 flex items-center gap-2">
               <Shield className="w-4 h-4 text-emerald-600" />
-              <span>مصفوفة الصلاحيات التفاعلية</span>
+              <span>{tr('مصفوفة الصلاحيات التفاعلية', 'Permission Matrix')}</span>
             </h3>
 
             {/* Role filter buttons */}
@@ -367,7 +399,7 @@ export const UsersPage: React.FC = () => {
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  {r.name === 'ADMIN' ? 'مدير النظام (ADMIN)' : 'كاشير (CASHIER)'}
+                  {roleLabel(r.name)}
                 </button>
               ))}
             </div>
@@ -376,7 +408,8 @@ export const UsersPage: React.FC = () => {
           {/* Subheader info & Save Action */}
           <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs">
             <span className="text-slate-600 font-medium">
-              صلاحيات: <span className="font-bold text-slate-900">{selectedRole?.name === 'ADMIN' ? 'مدير النظام' : 'الكاشير'}</span> ({currentRolePerms.length} صلاحية مفعلة)
+              {tr('صلاحيات', 'Permissions')}: <span className="font-bold text-slate-900">{roleLabel(selectedRole?.name)}</span> (
+              {currentRolePerms.length} {tr('صلاحية مفعلة', 'enabled')})
             </span>
 
             <Button
@@ -387,7 +420,7 @@ export const UsersPage: React.FC = () => {
               icon={<Save className="w-3.5 h-3.5" />}
               className="text-xs py-1.5 px-3"
             >
-              حفظ التغييرات
+              {tr('حفظ التغييرات', 'Save Changes')}
             </Button>
           </div>
 
@@ -398,7 +431,7 @@ export const UsersPage: React.FC = () => {
               return (
                 <div key={category} className="flex flex-col gap-1.5">
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1">
-                    {category}
+                    {language === 'ar' ? PERMISSION_CATEGORY_AR[category] || category : category}
                   </span>
                   <div className="flex flex-col gap-1">
                     {catPerms.map((p) => {
@@ -413,7 +446,7 @@ export const UsersPage: React.FC = () => {
                           }`}
                         >
                           <div className="flex flex-col">
-                            <span className="font-bold">{p.name_ar}</span>
+                            <span className="font-bold">{language === 'ar' ? p.name_ar : p.name_en || p.name_ar}</span>
                             <span className="text-[10px] font-mono text-slate-500">{p.code}</span>
                           </div>
 
@@ -438,16 +471,16 @@ export const UsersPage: React.FC = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingUser ? 'تعديل بيانات المستخدم' : 'إضافة موظف / كاشير جديد'}
+        title={editingUser ? tr('تعديل بيانات المستخدم', 'Edit User') : tr('إضافة موظف / كاشير جديد', 'Add New Employee / Cashier')}
         maxWidth="md"
       >
         <form onSubmit={handleSaveUser} className="flex flex-col gap-4">
           {!editingUser && (
             <Input
-              label="الرقم الوظيفي (Employee ID) *"
+              label={tr('الرقم الوظيفي *', 'Employee ID *')}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="مثال: 72105"
+              placeholder={tr('مثال: 72105', 'e.g. 72105')}
               inputMode="numeric"
               pattern="[0-9]*"
               required
@@ -455,23 +488,27 @@ export const UsersPage: React.FC = () => {
           )}
 
           <Input
-            label="الاسم الظاهر (Display Name) *"
+            label={tr('الاسم الظاهر *', 'Display Name *')}
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            placeholder="مثال: محمد عبدالله"
+            placeholder={tr('مثال: محمد عبدالله', 'e.g. Mohammad Abdullah')}
             required
           />
 
           <Input
             type="password"
-            label={editingUser ? 'كلمة المرور (اتركها فارغة إذا لم ترغب في التغيير)' : 'كلمة المرور *'}
+            label={
+              editingUser
+                ? tr('كلمة المرور (اتركها فارغة إذا لم ترغب في التغيير)', 'Password (leave empty to keep the current one)')
+                : tr('كلمة المرور *', 'Password *')
+            }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required={!editingUser}
           />
 
-          <div className="flex flex-col gap-1 text-right">
-            <label className="text-xs font-semibold text-slate-700">الدور الوظيفي (Role)</label>
+          <div className="flex flex-col gap-1 text-start">
+            <label className="text-xs font-semibold text-slate-700">{tr('الدور الوظيفي', 'Role')}</label>
             <select
               value={roleId}
               onChange={(e) => setRoleId(Number(e.target.value))}
@@ -479,7 +516,7 @@ export const UsersPage: React.FC = () => {
             >
               {roles.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.name === 'ADMIN' ? 'مدير النظام (ADMIN)' : 'كاشير (CASHIER)'} - {r.description}
+                  {roleLabel(r.name)} - {localizeMessage(r.description)}
                 </option>
               ))}
             </select>
@@ -493,7 +530,7 @@ export const UsersPage: React.FC = () => {
                 onChange={(e) => setActive(e.target.checked ? 1 : 0)}
                 className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
               />
-              <span>حساب نشط ومفعل</span>
+              <span>{tr('حساب نشط ومفعل', 'Account active')}</span>
             </label>
           )}
 
@@ -502,7 +539,7 @@ export const UsersPage: React.FC = () => {
               {t('cancel_btn')}
             </Button>
             <Button type="submit" variant="primary" loading={loading} icon={<Check className="w-4 h-4" />}>
-              {t('saved_successfully').replace('تم', 'حفظ')}
+              {tr('حفظ', 'Save')}
             </Button>
           </div>
         </form>
@@ -512,7 +549,7 @@ export const UsersPage: React.FC = () => {
       <Modal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
-        title="تأكيد حذف المستخدم"
+        title={tr('تأكيد حذف المستخدم', 'Confirm User Deletion')}
         maxWidth="sm"
       >
         <div className="flex flex-col gap-4 text-center items-center py-2">
@@ -521,9 +558,10 @@ export const UsersPage: React.FC = () => {
           </div>
 
           <div>
-            <h4 className="font-bold text-base text-slate-900">هل أنت متأكد من حذف هذا المستخدم؟</h4>
+            <h4 className="font-bold text-base text-slate-900">{tr('هل أنت متأكد من حذف هذا المستخدم؟', 'Are you sure you want to delete this user?')}</h4>
             <p className="text-xs text-slate-500 mt-1">
-              سيتم حذف الحساب <span className="font-bold text-slate-800">({userToDelete?.display_name} - {userToDelete?.username})</span> نهائياً من قاعدة البيانات.
+              {tr('سيتم حذف الحساب', 'The account')} <span className="font-bold text-slate-800">({userToDelete?.display_name} - {userToDelete?.username})</span>{' '}
+              {tr('نهائياً من قاعدة البيانات.', 'will be permanently deleted from the database.')}
             </p>
           </div>
 
@@ -545,7 +583,7 @@ export const UsersPage: React.FC = () => {
               icon={<Trash2 className="w-4 h-4" />}
               className="flex-1"
             >
-              تأكيد الحذف
+              {tr('تأكيد الحذف', 'Confirm Delete')}
             </Button>
           </div>
         </div>

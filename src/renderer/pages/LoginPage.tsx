@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuthStore } from '../stores/authStore';
-import { useTranslation } from '../i18n';
+import { useTranslation, localizeMessage } from '../i18n';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
 import {
@@ -8,13 +8,14 @@ import {
   ShieldCheck,
   TrendingUp,
   Delete,
+  Globe,
 } from 'lucide-react';
 import retailTeamImg from '../assets/retail_team.jpg';
 import storeLogo from '../assets/logo.png';
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuthStore();
-  const { t, language } = useTranslation();
+  const { t, tr, language, setLanguage } = useTranslation();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -84,7 +85,13 @@ export const LoginPage: React.FC = () => {
 
     const res = await login({ username: username.trim(), password });
     if (!res.success) {
-      setError(res.error || 'فشل تسجيل الدخول. يرجى التأكد من الرقم الوظيفي وكلمة المرور');
+      setError(
+        res.error ||
+          tr(
+            'فشل تسجيل الدخول. يرجى التأكد من الرقم الوظيفي وكلمة المرور',
+            'Login failed. Please check your employee ID and password'
+          )
+      );
       setLoading(false);
     }
   };
@@ -115,12 +122,23 @@ export const LoginPage: React.FC = () => {
                 </h1>
                 <p className="text-xs sm:text-[13px] font-semibold text-slate-500 mt-0.5">{t('app_subtitle')}</p>
               </div>
+
+              {/* Language switch, so the screen can be changed before logging in */}
+              <button
+                type="button"
+                onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')}
+                className="ms-auto self-start flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-colors cursor-pointer"
+                title={tr('تغيير اللغة', 'Change language')}
+              >
+                <Globe className="w-4 h-4 text-blue-600" />
+                <span>{language === 'ar' ? 'English' : 'العربية'}</span>
+              </button>
             </div>
 
             {/* Error Notification */}
             {error && (
               <div className="mb-3 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-sm font-bold rounded-2xl text-center">
-                {error}
+                {localizeMessage(error)}
               </div>
             )}
 
@@ -202,7 +220,7 @@ export const LoginPage: React.FC = () => {
                     onClick={handleNumpadClear}
                     className="h-10 sm:h-11 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 border border-rose-200 rounded-xl text-xs sm:text-sm font-black text-rose-700 shadow-2xs flex items-center justify-center cursor-pointer transition-all active:scale-95"
                   >
-                    مسح (C)
+                    {tr('مسح', 'Clear')} (C)
                   </button>
 
                   {/* Zero */}
@@ -219,7 +237,7 @@ export const LoginPage: React.FC = () => {
                     type="button"
                     onClick={handleNumpadBackspace}
                     className="h-10 sm:h-11 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 border border-slate-300 rounded-xl text-slate-700 shadow-2xs flex items-center justify-center cursor-pointer transition-all active:scale-95"
-                    title="تراجع"
+                    title={tr('تراجع', 'Backspace')}
                   >
                     <Delete className="w-4 h-4 sm:w-5 sm:h-5" />
                   </button>
@@ -256,11 +274,11 @@ export const LoginPage: React.FC = () => {
           <div className="relative z-10 flex flex-wrap gap-2.5">
             <div className="backdrop-blur-md bg-white/20 border border-white/30 text-white text-xs font-bold px-3.5 py-2 rounded-2xl shadow-md flex items-center gap-2 animate-badge-float-1">
               <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>سرعة ودقة فائقة</span>
+              <span>{tr('سرعة ودقة فائقة', 'Fast and accurate')}</span>
             </div>
             <div className="backdrop-blur-md bg-white/20 border border-white/30 text-white text-xs font-bold px-3.5 py-2 rounded-2xl shadow-md flex items-center gap-2 animate-badge-float-2">
               <ShieldCheck className="w-4 h-4 text-emerald-300" />
-              <span>أمان وموثوقية</span>
+              <span>{tr('أمان وموثوقية', 'Secure and reliable')}</span>
             </div>
           </div>
 

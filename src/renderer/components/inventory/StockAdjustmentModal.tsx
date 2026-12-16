@@ -22,7 +22,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
   product,
   onAdjusted,
 }) => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { user } = useAuthStore();
   const { showToast } = useUiStore();
 
@@ -38,12 +38,12 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
 
     const qty = parseInt(quantity, 10) || 0;
     if (qty <= 0) {
-      showToast('الكمية يجب أن تكون أكبر من 0', 'error');
+      showToast(tr('الكمية يجب أن تكون أكبر من 0', 'Quantity must be greater than 0'), 'error');
       return;
     }
 
     if (!user) {
-      showToast('يرجى تسجيل الدخول', 'error');
+      showToast(tr('يرجى تسجيل الدخول', 'Please log in'), 'error');
       return;
     }
 
@@ -62,15 +62,15 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
         });
 
         if (res.success) {
-          showToast('تم تعديل كمية المخزون بنجاح', 'success');
+          showToast(tr('تم تعديل كمية المخزون بنجاح', 'Stock quantity updated'), 'success');
           onAdjusted();
           onClose();
         } else {
-          showToast(res.error || 'فشل التعديل', 'error');
+          showToast(res.error || tr('فشل التعديل', 'Adjustment failed'), 'error');
         }
       }
     } catch (err: any) {
-      showToast(err.message || 'فشل التعديل', 'error');
+      showToast(err.message || tr('فشل التعديل', 'Adjustment failed'), 'error');
     } finally {
       setLoading(false);
     }
@@ -85,15 +85,15 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
             <h4 className="font-bold text-sm text-slate-900">{product.name_ar}</h4>
             <span className="text-xs text-slate-500 font-mono">SKU: {product.sku}</span>
           </div>
-          <div className="text-right">
-            <span className="text-xs text-slate-400 block">{t('stock_qty')} الحالي:</span>
+          <div className="text-start">
+            <span className="text-xs text-slate-400 block">{tr('الكمية الحالية:', 'Current qty:')}</span>
             <span className="text-lg font-black text-blue-700">{product.stock_quantity}</span>
           </div>
         </div>
 
         {/* Transaction Type */}
-        <div className="flex flex-col gap-1 text-right">
-          <label className="text-xs font-bold text-slate-700">نوع حركة التعديل</label>
+        <div className="flex flex-col gap-1 text-start">
+          <label className="text-xs font-bold text-slate-700">{tr('نوع حركة التعديل', 'Adjustment type')}</label>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
@@ -104,7 +104,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
-              + إضافة للمخزون
+              + {tr('إضافة للمخزون', 'Stock in')}
             </button>
             <button
               type="button"
@@ -115,7 +115,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
-              + شراء / توريد
+              + {tr('شراء / توريد', 'Purchase')}
             </button>
             <button
               type="button"
@@ -126,7 +126,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
-              - خصم / تالف
+              - {tr('خصم / تالف', 'Stock out / damaged')}
             </button>
           </div>
         </div>
@@ -135,20 +135,20 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
         <Input
           type="number"
           min="1"
-          label="الكمية المراد تعديلها *"
+          label={tr('الكمية المراد تعديلها *', 'Quantity to adjust *')}
           value={quantity}
           onChange={(e) => setQuantity(e.target.value)}
           required
         />
 
         {/* Note */}
-        <div className="flex flex-col gap-1 text-right">
-          <label className="text-xs font-bold text-slate-700">سبب التعديل / ملاحظات</label>
+        <div className="flex flex-col gap-1 text-start">
+          <label className="text-xs font-bold text-slate-700">{tr('سبب التعديل / ملاحظات', 'Reason / notes')}</label>
           <textarea
             rows={2}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="مثال: جرد دوري، بضاعة تالفة، شحنة جديدة..."
+            placeholder={tr('مثال: جرد دوري، بضاعة تالفة، شحنة جديدة...', 'e.g. stock count, damaged goods, new shipment...')}
             className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
@@ -159,7 +159,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
             {t('cancel_btn')}
           </Button>
           <Button type="submit" variant="primary" loading={loading} icon={<Check className="w-4 h-4" />}>
-            تأكيد التعديل
+            {tr('تأكيد التعديل', 'Confirm Adjustment')}
           </Button>
         </div>
       </form>

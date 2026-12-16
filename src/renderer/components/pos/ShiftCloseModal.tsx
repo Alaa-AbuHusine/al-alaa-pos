@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '../../i18n';
+import { formatTime12h, toLocalDateString } from '../../../shared/utils/dateTime';
 import { useAuthStore } from '../../stores/authStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useUiStore } from '../../stores/uiStore';
@@ -27,7 +28,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
   isOpen,
   onClose,
 }) => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { user, logout } = useAuthStore();
   const { settings } = useSettingsStore();
   const { showToast } = useUiStore();
@@ -37,7 +38,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
   const [loading, setLoading] = useState<boolean>(false);
 
   const currency = settings.currency_symbol || 'د.أ';
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = toLocalDateString();
 
   useEffect(() => {
     if (isOpen) {
@@ -55,7 +56,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
       }
     } catch (err) {
       console.error('Failed to load shift summary', err);
-      showToast('فشل في جلب ملخص مبيعات الوردية', 'error');
+      showToast(tr('فشل في جلب ملخص مبيعات الوردية', 'Failed to load the shift sales summary'), 'error');
     } finally {
       setLoading(false);
     }
@@ -71,8 +72,8 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
     try {
       const receiptData = {
         invoiceNumber: `Z-REP-${todayStr.replace(/-/g, '')}-${Date.now().toString().slice(-4)}`,
-        date: new Date().toLocaleDateString('ar-SA'),
-        time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
+        date: toLocalDateString(),
+        time: formatTime12h(new Date()),
         cashierName: user?.display_name || 'الكاشير',
         storeName: settings.store_name,
         storePhone: settings.store_phone,
@@ -114,18 +115,18 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
 
       if (window.api?.printer) {
         await window.api.printer.printReceipt(receiptData);
-        showToast('تم إرسال تقرير إغلاق الكاش إلى الطابعة بنجاح', 'success');
+        showToast(tr('تم إرسال تقرير إغلاق الكاش إلى الطابعة بنجاح', 'Till closing report sent to the printer'), 'success');
       } else {
         window.print();
       }
     } catch (err) {
       console.error('Failed to print Z report', err);
-      showToast('تعذر طباعة تقرير الإغلاق', 'error');
+      showToast(tr('تعذر طباعة تقرير الإغلاق', 'Could not print the closing report'), 'error');
     }
   };
 
   const handleConfirmCloseShift = async () => {
-    showToast('تم إغلاق الوردية بنجاح وتسجيل الخروج', 'success');
+    showToast(tr('تم إغلاق الوردية بنجاح وتسجيل الخروج', 'Shift closed and logged out'), 'success');
     onClose();
     await logout();
   };
@@ -134,7 +135,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="إغلاق الكاش وتسوية الوردية (Z-Report)"
+      title={tr('إغلاق الكاش وتسوية الوردية (Z-Report)', 'Close Till & Settle Shift (Z-Report)')}
       maxWidth="xl"
     >
       <div className="flex flex-col gap-4 w-full overflow-x-hidden">
@@ -145,13 +146,13 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
               <User className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-sm text-white">{user?.display_name || 'الكاشير'}</h4>
+              <h4 className="font-bold text-sm text-white">{user?.display_name || tr('الكاشير', 'Cashier')}</h4>
               <span className="text-xs text-slate-400">
-                {user?.role_name === 'ADMIN' ? 'المدير العام' : 'كاشير نقطة البيع'}
+                {user?.role_name === 'ADMIN' ? tr('المدير العام', 'Administrator') : tr('كاشير نقطة البيع', 'POS Cashier')}
               </span>
             </div>
           </div>
-          <div className="text-left font-mono text-xs text-slate-400 flex items-center gap-1.5 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+          <div className="text-end font-mono text-xs text-slate-400 flex items-center gap-1.5 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
             <Calendar className="w-3.5 h-3.5 text-blue-400" />
             <span>{todayStr}</span>
           </div>
@@ -161,7 +162,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {/* Total Sales */}
           <div className="bg-white p-3 rounded-xl border border-slate-200 flex flex-col shadow-2xs">
-            <span className="text-[11px] font-bold text-slate-500">إجمالي المبيعات</span>
+            <span className="text-[11px] font-bold text-slate-500">{tr('إجمالي المبيعات', 'Total Sales')}</span>
             <span className="text-lg font-black font-mono text-slate-900 mt-1">
               {(summary?.totalSales || 0).toFixed(2)}
             </span>
@@ -170,35 +171,35 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
 
           {/* Invoices Count */}
           <div className="bg-white p-3 rounded-xl border border-slate-200 flex flex-col shadow-2xs">
-            <span className="text-[11px] font-bold text-slate-500">عدد الفواتير</span>
+            <span className="text-[11px] font-bold text-slate-500">{tr('عدد الفواتير', 'Invoices')}</span>
             <span className="text-lg font-black font-mono text-blue-600 mt-1">
               {summary?.totalTransactions || 0}
             </span>
-            <span className="text-[10px] text-slate-400">فاتورة منجزة</span>
+            <span className="text-[10px] text-slate-400">{tr('فاتورة منجزة', 'completed')}</span>
           </div>
 
           {/* Cash Sales (System Expected) */}
           <div className="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 flex flex-col shadow-2xs">
             <span className="text-[11px] font-bold text-emerald-800 flex items-center gap-1">
               <Banknote className="w-3 h-3 text-emerald-600" />
-              النقد المتوقع
+              {tr('النقد المتوقع', 'Expected Cash')}
             </span>
             <span className="text-lg font-black font-mono text-emerald-700 mt-1">
               {(summary?.cashSales || 0).toFixed(2)}
             </span>
-            <span className="text-[10px] text-emerald-600 font-bold">{currency} (في الدرج)</span>
+            <span className="text-[10px] text-emerald-600 font-bold">{currency} ({tr('في الدرج', 'in drawer')})</span>
           </div>
 
           {/* Card / POS Sales */}
           <div className="bg-blue-50/70 p-3 rounded-xl border border-blue-200 flex flex-col shadow-2xs">
             <span className="text-[11px] font-bold text-blue-800 flex items-center gap-1">
               <CreditCard className="w-3 h-3 text-blue-600" />
-              مبيعات الشبكة
+              {tr('مبيعات الشبكة', 'Card Sales')}
             </span>
             <span className="text-lg font-black font-mono text-blue-700 mt-1">
               {(summary?.cardSales || 0).toFixed(2)}
             </span>
-            <span className="text-[10px] text-blue-600 font-bold">{currency} (بطاقة)</span>
+            <span className="text-[10px] text-blue-600 font-bold">{currency} ({tr('بطاقة', 'card')})</span>
           </div>
         </div>
 
@@ -206,7 +207,9 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col gap-3">
           <label className="text-xs font-black text-slate-700 flex items-center gap-1.5">
             <DollarSign className="w-4 h-4 text-emerald-600" />
-            <span>المبلغ النقدي الفعلي المعدود في الدرج ({currency}):</span>
+            <span>
+              {tr('المبلغ النقدي الفعلي المعدود في الدرج', 'Actual cash counted in the drawer')} ({currency}):
+            </span>
           </label>
           <div className="flex items-center gap-3">
             <input
@@ -214,7 +217,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
               step="any"
               value={actualCash}
               onChange={(e) => setActualCash(e.target.value)}
-              placeholder="أدخل المبلغ الموجود فعلياً بالصندوق..."
+              placeholder={tr('أدخل المبلغ الموجود فعلياً بالصندوق...', 'Enter the amount actually in the drawer...')}
               className="flex-1 px-4 py-2.5 bg-white border border-slate-300 rounded-xl font-mono text-lg font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               autoFocus
             />
@@ -223,7 +226,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
               onClick={() => setActualCash(String(expectedCash))}
               className="px-3 py-2.5 bg-slate-200 hover:bg-slate-300 rounded-xl text-xs font-bold text-slate-700 transition-colors whitespace-nowrap cursor-pointer"
             >
-              مطابق للنظام
+              {tr('مطابق للنظام', 'Matches system')}
             </button>
           </div>
 
@@ -246,10 +249,10 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
                 )}
                 <span>
                   {Math.abs(diff) < 0.01
-                    ? 'الرصيد مطابق تماماً للنظام'
+                    ? tr('الرصيد مطابق تماماً للنظام', 'The balance matches the system exactly')
                     : diff > 0
-                    ? 'يوجد فائض / زيادة نقدية في الصندوق'
-                    : 'يوجد عجز نقدي في الصندوق'}
+                      ? tr('يوجد فائض / زيادة نقدية في الصندوق', 'There is a cash surplus in the drawer')
+                      : tr('يوجد عجز نقدي في الصندوق', 'There is a cash shortage in the drawer')}
                 </span>
               </div>
               <span className="font-mono text-sm font-black">
@@ -268,7 +271,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
             icon={<Printer className="w-4 h-4" />}
             className="w-full sm:w-auto px-4 py-2.5 font-bold text-xs sm:text-sm whitespace-nowrap cursor-pointer shrink-0"
           >
-            طباعة تقرير الإغلاق (Z-Report)
+            {tr('طباعة تقرير الإغلاق', 'Print Closing Report')} (Z-Report)
           </Button>
 
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
@@ -278,7 +281,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
               onClick={onClose}
               className="flex-1 sm:flex-none px-4 py-2.5 text-xs sm:text-sm font-bold cursor-pointer"
             >
-              إلغاء
+              {tr('إلغاء', 'Cancel')}
             </Button>
             <Button
               type="button"
@@ -287,7 +290,7 @@ export const ShiftCloseModal: React.FC<ShiftCloseModalProps> = ({
               icon={<LogOut className="w-4 h-4" />}
               className="flex-1 sm:flex-none px-5 py-2.5 text-xs sm:text-sm font-black bg-rose-600 hover:bg-rose-700 text-white shadow-md whitespace-nowrap cursor-pointer"
             >
-              تأكيد الإغلاق وتسجيل الخروج
+              {tr('تأكيد الإغلاق وتسجيل الخروج', 'Confirm Close & Log Out')}
             </Button>
           </div>
         </div>

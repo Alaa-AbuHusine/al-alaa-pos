@@ -232,7 +232,7 @@ export function registerIpcHandlers(services: {
     });
 
     if (result.canceled || result.filePaths.length === 0) {
-      return { success: false, error: 'تم إلغاء عملية الاستعادة' };
+      return { success: false, error: 'تم إلغاء عملية الاستعادة / Restore cancelled' };
     }
 
     return backupService.restoreBackup(result.filePaths[0]);

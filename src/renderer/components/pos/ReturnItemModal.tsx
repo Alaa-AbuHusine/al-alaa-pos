@@ -5,6 +5,7 @@ import { useUiStore } from '../../stores/uiStore';
 import { Modal } from '../common/Modal';
 import { Button } from '../common/Button';
 import { RotateCcw, Minus, Trash2, X, Check } from 'lucide-react';
+import { useTranslation } from '../../i18n';
 
 interface ReturnItemModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ export const ReturnItemModal: React.FC<ReturnItemModalProps> = ({ isOpen, onClos
   const { items, decrementItemQuantity, removeItem } = usePosCartStore();
   const { settings } = useSettingsStore();
   const { showToast } = useUiStore();
+  const { tr } = useTranslation();
 
   const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
 
@@ -46,11 +48,17 @@ export const ReturnItemModal: React.FC<ReturnItemModalProps> = ({ isOpen, onClos
     decrementItemQuantity(selectedItem.product_id, selectedItem.is_return, settings.tax_rate, settings.tax_enabled);
 
     if (absQty > 1) {
-      showToast(`تم إنقاص كمية [${itemName}] قطعة واحدة (المتبقي: ${absQty - 1})`, 'info');
+      showToast(
+        tr(
+          `تم إنقاص كمية [${itemName}] قطعة واحدة (المتبقي: ${absQty - 1})`,
+          `Reduced [${itemName}] by one (remaining: ${absQty - 1})`
+        ),
+        'info'
+      );
     } else {
-      showToast(`تم حذف الصنف [${itemName}] بالكامل من السلة`, 'info');
+      showToast(tr(`تم حذف الصنف [${itemName}] بالكامل من السلة`, `Removed [${itemName}] from the cart`), 'info');
     }
-  }, [selectedItem, decrementItemQuantity, settings, showToast]);
+  }, [selectedItem, decrementItemQuantity, settings, showToast, tr]);
 
   // Option 2: Remove entire line
   const handleRemoveAll = useCallback(() => {
@@ -58,8 +66,8 @@ export const ReturnItemModal: React.FC<ReturnItemModalProps> = ({ isOpen, onClos
 
     const itemName = selectedItem.name_ar;
     removeItem(selectedItem.product_id);
-    showToast(`تم حذف [${itemName}] بالكامل من السلة`, 'info');
-  }, [selectedItem, removeItem, showToast]);
+    showToast(tr(`تم حذف [${itemName}] بالكامل من السلة`, `Removed [${itemName}] from the cart`), 'info');
+  }, [selectedItem, removeItem, showToast, tr]);
 
   // Keyboard navigation within the modal
   useEffect(() => {
@@ -101,26 +109,29 @@ export const ReturnItemModal: React.FC<ReturnItemModalProps> = ({ isOpen, onClos
   if (!isOpen) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="إرجاع / حذف مادة من السلة (F3)" maxWidth="lg">
+    <Modal isOpen={isOpen} onClose={onClose} title={tr('إرجاع / حذف مادة من السلة (F3)', 'Return / Remove Item from Cart (F3)')} maxWidth="lg">
       <div className="flex flex-col gap-4">
         {/* Helper Banner */}
         <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 px-4 py-3 rounded-2xl text-blue-900 text-xs">
           <RotateCcw className="w-5 h-5 text-blue-600 shrink-0" />
           <div className="leading-relaxed">
-            اختر المادة من القائمة ثم اضغط على <strong>حذف (خصم 1)</strong> لإنقاص كميتها، أو <strong>حذف الكل</strong> لحذف السطر كاملاً.
+            {tr('اختر المادة من القائمة ثم اضغط على', 'Pick an item from the list, then press')}{' '}
+            <strong>{tr('حذف (خصم 1)', 'Remove (−1)')}</strong>{' '}
+            {tr('لإنقاص كميتها، أو', 'to reduce its quantity, or')} <strong>{tr('حذف الكل', 'Remove All')}</strong>{' '}
+            {tr('لحذف السطر كاملاً.', 'to delete the whole line.')}
           </div>
         </div>
 
         {/* Items List Table */}
         <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-2xs max-h-72 overflow-y-auto">
-          <table className="w-full text-right border-collapse">
+          <table className="w-full text-start border-collapse">
             <thead className="bg-slate-50 text-xs font-bold text-slate-600 border-b border-slate-200 sticky top-0">
               <tr>
-                <th className="px-4 py-3 w-5/12">المنتج</th>
-                <th className="px-3 py-3 w-3/12 text-center">رمز المادة / الباركود</th>
-                <th className="px-3 py-3 w-2/12 text-center">سعر الوحدة</th>
-                <th className="px-3 py-3 w-1/12 text-center">الكمية</th>
-                <th className="px-4 py-3 w-2/12 text-left">الإجمالي</th>
+                <th className="px-4 py-3 w-5/12">{tr('المنتج', 'Product')}</th>
+                <th className="px-3 py-3 w-3/12 text-center">{tr('رمز المادة / الباركود', 'Item Code / Barcode')}</th>
+                <th className="px-3 py-3 w-2/12 text-center">{tr('سعر الوحدة', 'Unit Price')}</th>
+                <th className="px-3 py-3 w-1/12 text-center">{tr('الكمية', 'Qty')}</th>
+                <th className="px-4 py-3 w-2/12 text-end">{tr('الإجمالي', 'Total')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -135,7 +146,7 @@ export const ReturnItemModal: React.FC<ReturnItemModalProps> = ({ isOpen, onClos
                     onClick={() => setSelectedProductId(item.product_id)}
                     className={`cursor-pointer transition-all ${
                       isSelected
-                        ? 'bg-blue-50/90 font-bold border-l-4 border-l-blue-600 ring-1 ring-blue-500/20'
+                        ? 'bg-blue-50/90 font-bold border-s-4 border-s-blue-600 ring-1 ring-blue-500/20'
                         : 'hover:bg-slate-50'
                     }`}
                   >
@@ -151,7 +162,7 @@ export const ReturnItemModal: React.FC<ReturnItemModalProps> = ({ isOpen, onClos
                         </span>
                         {isItemReturn && (
                           <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-md shrink-0">
-                            مرتجع
+                            {tr('مرتجع', 'Return')}
                           </span>
                         )}
                       </div>
@@ -169,7 +180,7 @@ export const ReturnItemModal: React.FC<ReturnItemModalProps> = ({ isOpen, onClos
                         {Math.abs(item.quantity)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-left font-mono font-black text-sm text-slate-900">
+                    <td className="px-4 py-3 text-end font-mono font-black text-sm text-slate-900">
                       {item.line_total.toFixed(2)} {settings.currency_symbol}
                     </td>
                   </tr>
@@ -183,12 +194,12 @@ export const ReturnItemModal: React.FC<ReturnItemModalProps> = ({ isOpen, onClos
         {selectedItem && (
           <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
-              <span className="text-slate-500">المادة المحددة:</span>
+              <span className="text-slate-500">{tr('المادة المحددة:', 'Selected item:')}</span>
               <span className="font-bold text-slate-900">{selectedItem.name_ar}</span>
-              <span className="font-mono font-bold text-blue-700">({Math.abs(selectedItem.quantity)} قطع)</span>
+              <span className="font-mono font-bold text-blue-700">({Math.abs(selectedItem.quantity)} {tr('قطع', 'pcs')})</span>
             </div>
             <div className="text-slate-500 font-mono">
-              الإجمالي: <strong className="text-slate-900">{selectedItem.line_total.toFixed(2)} {settings.currency_symbol}</strong>
+              {tr('الإجمالي', 'Total')}: <strong className="text-slate-900">{selectedItem.line_total.toFixed(2)} {settings.currency_symbol}</strong>
             </div>
           </div>
         )}
@@ -205,7 +216,7 @@ export const ReturnItemModal: React.FC<ReturnItemModalProps> = ({ isOpen, onClos
               icon={<Minus className="w-5 h-5" />}
               className="font-bold bg-[#1D4ED8] hover:bg-[#1E40AF] shadow-md px-5"
             >
-              حذف (خصم 1)
+              {tr('حذف (خصم 1)', 'Remove (−1)')}
             </Button>
 
             {/* Button 2: Delete All */}
@@ -217,7 +228,7 @@ export const ReturnItemModal: React.FC<ReturnItemModalProps> = ({ isOpen, onClos
               icon={<Trash2 className="w-5 h-5" />}
               className="font-bold shadow-md px-5 bg-[#EF4444] hover:bg-[#DC2626]"
             >
-              حذف الكل
+              {tr('حذف الكل', 'Remove All')}
             </Button>
           </div>
 
@@ -229,7 +240,7 @@ export const ReturnItemModal: React.FC<ReturnItemModalProps> = ({ isOpen, onClos
             icon={<X className="w-4 h-4" />}
             className="font-bold px-4"
           >
-            إلغاء (ESC)
+            {tr('إلغاء', 'Cancel')} (ESC)
           </Button>
         </div>
       </div>

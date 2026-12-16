@@ -12,7 +12,7 @@ export const AccessDeniedPage: React.FC<AccessDeniedPageProps> = ({
   requiredPermission,
   onReturnToPos,
 }) => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { setCurrentRoute } = useUiStore();
 
   const handleReturn = () => {
@@ -31,15 +31,18 @@ export const AccessDeniedPage: React.FC<AccessDeniedPageProps> = ({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <h2 className="text-xl font-black text-slate-900">غير مصرح بالدخول / Access Denied</h2>
+          <h2 className="text-xl font-black text-slate-900">{tr('غير مصرح بالدخول', 'Access Denied')}</h2>
           <p className="text-xs font-semibold text-slate-500 leading-relaxed">
-            ليس لديك الصلاحيات الكافية للوصول إلى هذه الشاشة. يرجى التواصل مع مسؤول النظام لمنحك الصلاحيات اللازمة.
+            {tr(
+              'ليس لديك الصلاحيات الكافية للوصول إلى هذه الشاشة. يرجى التواصل مع مسؤول النظام لمنحك الصلاحيات اللازمة.',
+              'You do not have permission to open this screen. Please contact your system administrator to grant you access.'
+            )}
           </p>
         </div>
 
         {requiredPermission && (
           <div className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-[11px] font-mono font-bold text-slate-600">
-            الصلاحية المطلوبة: <span className="text-rose-600">{requiredPermission}</span>
+            {tr('الصلاحية المطلوبة', 'Required permission')}: <span className="text-rose-600">{requiredPermission}</span>
           </div>
         )}
 
@@ -49,7 +52,7 @@ export const AccessDeniedPage: React.FC<AccessDeniedPageProps> = ({
             className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 active:scale-98"
           >
             <ShoppingCart className="w-4 h-4" />
-            <span>العودة إلى شاشة نقطة البيع (POS)</span>
+            <span>{tr('العودة إلى شاشة نقطة البيع (POS)', 'Back to the POS screen')}</span>
           </button>
         </div>
       </div>

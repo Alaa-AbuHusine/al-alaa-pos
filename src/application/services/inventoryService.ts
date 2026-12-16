@@ -30,7 +30,7 @@ export class InventoryService {
       if (!validation.success) {
         return {
           success: false,
-          error: validation.error.errors.map((e) => e.message).join(', '),
+          error: validation.error.errors.map((e) => e.message).join('\n'),
         };
       }
 

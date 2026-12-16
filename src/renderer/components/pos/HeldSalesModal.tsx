@@ -12,7 +12,7 @@ interface HeldSalesModalProps {
 }
 
 export const HeldSalesModal: React.FC<HeldSalesModalProps> = ({ isOpen, onClose }) => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { heldSales, recallHeldSale, removeHeldSale } = usePosCartStore();
   const { settings } = useSettingsStore();
 
@@ -26,7 +26,7 @@ export const HeldSalesModal: React.FC<HeldSalesModalProps> = ({ isOpen, onClose 
       <div className="flex flex-col gap-4">
         {heldSales.length === 0 ? (
           <div className="text-center py-8 text-slate-500 text-sm">
-            لا توجد فواتير معلقة حالياً / No held sales
+            {tr('لا توجد فواتير معلقة حالياً', 'No held sales')}
           </div>
         ) : (
           <div className="flex flex-col gap-3 max-h-[60vh] overflow-y-auto">
@@ -49,7 +49,9 @@ export const HeldSalesModal: React.FC<HeldSalesModalProps> = ({ isOpen, onClose 
                     </div>
 
                     <div className="flex items-center gap-3 text-xs text-slate-500">
-                      <span>{totalItems} قطع</span>
+                      <span>
+                        {totalItems} {tr('قطع', 'pcs')}
+                      </span>
                       <span>•</span>
                       <span className="font-bold text-blue-700">
                         {subtotal.toFixed(2)} {settings.currency_symbol}
@@ -73,7 +75,7 @@ export const HeldSalesModal: React.FC<HeldSalesModalProps> = ({ isOpen, onClose 
                       onClick={() => handleRecall(held.id)}
                       icon={<Play className="w-3.5 h-3.5" />}
                     >
-                      استرجاع الفاتورة
+                      {tr('استرجاع الفاتورة', 'Recall invoice')}
                     </Button>
                   </div>
                 </div>

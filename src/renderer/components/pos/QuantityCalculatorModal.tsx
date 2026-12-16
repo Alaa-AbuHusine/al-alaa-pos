@@ -20,7 +20,7 @@ export const QuantityCalculatorModal: React.FC<QuantityCalculatorModalProps> = (
   item,
   onConfirm,
 }) => {
-  const { t } = useTranslation();
+  const { tr } = useTranslation();
   const { settings } = useSettingsStore();
   const { showToast } = useUiStore();
   const [qtyString, setQtyString] = useState<string>('1');
@@ -64,14 +64,17 @@ export const QuantityCalculatorModal: React.FC<QuantityCalculatorModalProps> = (
   const handleApply = () => {
     const parsed = parseFloat(qtyString);
     if (isNaN(parsed) || parsed <= 0) {
-      showToast('يرجى إدخال كمية صحيحة أكبر من 0', 'warning');
+      showToast(tr('يرجى إدخال كمية صحيحة أكبر من 0', 'Please enter a valid quantity greater than 0'), 'warning');
       return;
     }
 
     if (item && item.track_inventory === 1 && !item.is_return) {
       if (parsed > item.stock_quantity && !settings.allow_negative_stock) {
         showToast(
-          `المتوفر في المخزون فقط ${item.stock_quantity} قطعة`,
+          tr(
+            `المتوفر في المخزون فقط ${item.stock_quantity} قطعة`,
+            `Only ${item.stock_quantity} pcs in stock`
+          ),
           'error'
         );
         return;
@@ -146,7 +149,7 @@ export const QuantityCalculatorModal: React.FC<QuantityCalculatorModalProps> = (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="تعديل الكمية"
+      title={tr('تعديل الكمية', 'Edit Quantity')}
       maxWidth="sm"
     >
       <div className="flex flex-col gap-4">
@@ -158,14 +161,14 @@ export const QuantityCalculatorModal: React.FC<QuantityCalculatorModalProps> = (
             </h4>
             <div className="text-xs text-slate-500 mt-1 flex items-center gap-2">
               <span>
-                سعر الوحدة:{' '}
+                {tr('سعر الوحدة', 'Unit price')}:{' '}
                 <strong className="text-slate-800 font-mono">
                   {item.unit_price.toFixed(2)} {currency}
                 </strong>
               </span>
               {item.track_inventory === 1 && !isReturn && (
                 <span>
-                  • المتوفر:{' '}
+                  • {tr('المتوفر', 'In stock')}:{' '}
                   <strong className="text-slate-800 font-mono">{item.stock_quantity}</strong>
                 </span>
               )}
@@ -173,7 +176,7 @@ export const QuantityCalculatorModal: React.FC<QuantityCalculatorModalProps> = (
           </div>
           {isReturn && (
             <span className="bg-rose-500 text-white text-xs font-black px-2 py-0.5 rounded-md">
-              مرتجع
+              {tr('مرتجع', 'Return')}
             </span>
           )}
         </div>
@@ -181,13 +184,13 @@ export const QuantityCalculatorModal: React.FC<QuantityCalculatorModalProps> = (
         {/* Large Quantity & Subtotal Display Screen */}
         <div className="bg-slate-900 text-white p-4 rounded-2xl flex flex-col gap-1.5 shadow-inner">
           <div className="flex items-center justify-between text-xs text-slate-400 font-bold">
-            <span>الكمية المطلوبة</span>
-            <span>الإجمالي المقدر</span>
+            <span>{tr('الكمية المطلوبة', 'Quantity')}</span>
+            <span>{tr('الإجمالي المقدر', 'Estimated total')}</span>
           </div>
           <div className="flex items-baseline justify-between">
             <div className="text-4xl font-black font-mono tracking-wider text-blue-400">
               {qtyString || '0'}
-              <span className="text-base text-slate-400 mr-2 font-sans font-normal">قطعة</span>
+              <span className="text-base text-slate-400 ms-2 font-sans font-normal">{tr('قطعة', 'pcs')}</span>
             </div>
             <div className="text-2xl font-black font-mono text-emerald-400">
               {estimatedSubtotal.toFixed(2)} <span className="text-xs font-sans">{currency}</span>
@@ -213,7 +216,7 @@ export const QuantityCalculatorModal: React.FC<QuantityCalculatorModalProps> = (
             type="button"
             onClick={handleClear}
             className="h-14 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 border border-rose-200 rounded-xl text-lg font-black text-rose-700 shadow-2xs transition-all active:scale-95 flex items-center justify-center cursor-pointer"
-            title="مسح (C)"
+            title={tr('مسح (C)', 'Clear (C)')}
           >
             C
           </button>
@@ -243,10 +246,10 @@ export const QuantityCalculatorModal: React.FC<QuantityCalculatorModalProps> = (
             type="button"
             onClick={handleBackspace}
             className="h-11 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 border border-slate-300 rounded-xl text-slate-700 font-bold text-xs shadow-2xs transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
-            title="تراجع (Backspace)"
+            title={tr('تراجع (Backspace)', 'Backspace')}
           >
             <Delete className="w-4 h-4" />
-            <span>تراجع (Backspace)</span>
+            <span>{tr('تراجع (Backspace)', 'Backspace')}</span>
           </button>
         </div>
 
@@ -259,7 +262,7 @@ export const QuantityCalculatorModal: React.FC<QuantityCalculatorModalProps> = (
             className="flex-1 py-3 font-bold flex items-center justify-center gap-2"
           >
             <X className="w-4 h-4" />
-            <span>إلغاء (ESC)</span>
+            <span>{tr('إلغاء', 'Cancel')} (ESC)</span>
           </Button>
           <Button
             type="button"
@@ -268,7 +271,7 @@ export const QuantityCalculatorModal: React.FC<QuantityCalculatorModalProps> = (
             icon={<Check className="w-4 h-4" />}
             className="flex-1 py-3 font-black bg-[#1D4ED8] hover:bg-[#1E40AF] shadow-md flex items-center justify-center gap-2 text-white"
           >
-            تأكيد (Enter)
+            {tr('تأكيد', 'Confirm')} (Enter)
           </Button>
         </div>
       </div>

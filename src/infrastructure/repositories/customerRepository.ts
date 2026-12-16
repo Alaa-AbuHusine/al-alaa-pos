@@ -110,7 +110,7 @@ export class CustomerRepository {
 
     if (customer.current_debt_balance > 0.001) {
       throw new Error(
-        `لا يمكن حذف العميل لأنه مدين بمبلغ (${customer.current_debt_balance.toFixed(2)}). يجب تسديد الرصيد أولاً`
+        `لا يمكن حذف العميل لأنه مدين بمبلغ (${customer.current_debt_balance.toFixed(2)}). يجب تسديد الرصيد أولاً / Cannot delete a customer who owes ${customer.current_debt_balance.toFixed(2)}. Settle the balance first`
       );
     }
 

@@ -33,7 +33,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   onClose,
   onSaleComplete,
 }) => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { user } = useAuthStore();
   const { settings } = useSettingsStore();
   const { showToast } = useUiStore();
@@ -126,7 +126,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const handleQuickAddCustomer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!quickName.trim() || !quickPhone.trim()) {
-      showToast('يرجى كتابة اسم العميل ورقم الهاتف', 'warning');
+      showToast(tr('يرجى كتابة اسم العميل ورقم الهاتف', 'Please enter the customer name and phone number'), 'warning');
       return;
     }
 
@@ -140,7 +140,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         });
 
         if (res.success && res.customer) {
-          showToast('تمت إضافة العميل بنجاح', 'success');
+          showToast(tr('تمت إضافة العميل بنجاح', 'Customer added'), 'success');
           await loadCustomers();
           setSelectedCustomerId(res.customer.id);
           setIsQuickAddCustomerOpen(false);
@@ -148,7 +148,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           setQuickPhone('');
           setQuickNotes('');
         } else {
-          showToast(res.error || 'فشلت إضافة العميل', 'error');
+          showToast(res.error || tr('فشلت إضافة العميل', 'Failed to add the customer'), 'error');
         }
       }
     } finally {
@@ -159,7 +159,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const handleCompleteSale = async () => {
     if (paymentMethod === 'CREDIT' && !selectedCustomerId) {
       playErrorBeep();
-      showToast('يرجى اختيار العميل لإتمام عملية البيع الآجل', 'warning');
+      showToast(tr('يرجى اختيار العميل لإتمام عملية البيع الآجل', 'Please select a customer to complete the credit sale'), 'warning');
       return;
     }
 
@@ -171,7 +171,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
     if (!user) {
       playErrorBeep();
-      showToast('يرجى تسجيل الدخول أولاً', 'error');
+      showToast(tr('يرجى تسجيل الدخول أولاً', 'Please log in first'), 'error');
       return;
     }
 
@@ -202,12 +202,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           return;
         } else {
           playErrorBeep();
-          showToast(res.error || 'فشلت العملية', 'error');
+          showToast(res.error || tr('فشلت العملية', 'The operation failed'), 'error');
         }
       }
     } catch (err: any) {
       playErrorBeep();
-      showToast(err.message || 'فشلت عملية البيع', 'error');
+      showToast(err.message || tr('فشلت عملية البيع', 'The sale failed'), 'error');
     } finally {
       setLoading(false);
     }
@@ -296,10 +296,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
           ) : paymentMethod === 'CARD' ? (
             <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-2xl flex flex-col gap-0.5 text-blue-900">
-              <span className="text-[11px] font-bold uppercase opacity-70">حالة الدفع الإلكتروني</span>
+              <span className="text-[11px] font-bold uppercase opacity-70">{tr('حالة الدفع الإلكتروني', 'Card payment status')}</span>
               <span className="text-sm sm:text-base font-bold flex items-center gap-1.5 mt-1">
                 <Check className="w-4 h-4 text-emerald-600" />
-                <span>جاهز للخصم من البطاقة</span>
+                <span>{tr('جاهز للخصم من البطاقة', 'Ready to charge the card')}</span>
               </span>
             </div>
           ) : (
@@ -342,7 +342,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
 
             <div className="col-span-5 flex flex-col gap-2">
-              <span className="text-xs font-bold text-slate-600 mb-0.5">فئات نقدية سريعة</span>
+              <span className="text-xs font-bold text-slate-600 mb-0.5">{tr('فئات نقدية سريعة', 'Quick cash amounts')}</span>
               <button
                 onClick={() => setPaidInput(String(grandTotal))}
                 className="py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs rounded-xl border border-blue-200 transition-colors cursor-pointer"
@@ -374,8 +374,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <div>
               <h4 className="font-bold text-sm sm:text-base text-slate-900">{t('confirm_card_payment')}</h4>
               <p className="text-xs text-slate-500 mt-1 max-w-md">
-                قم بتمرير أو إدخال بطاقة العميل في جهاز الدفع والتأكد من إتمام العملية، ثم اضغط على
-                تأكيد الفاتورة.
+                {tr(
+                  'قم بتمرير أو إدخال بطاقة العميل في جهاز الدفع والتأكد من إتمام العملية، ثم اضغط على تأكيد الفاتورة.',
+                  'Swipe or insert the customer card in the payment terminal, make sure the transaction is approved, then confirm the invoice.'
+                )}
               </p>
             </div>
           </div>
@@ -388,7 +390,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <UserCheck className="w-4 h-4 text-amber-700" />
-                <span className="font-bold text-xs text-amber-950">تحديد العميل المستفيد:</span>
+                <span className="font-bold text-xs text-amber-950">{tr('تحديد العميل المستفيد:', 'Select the customer:')}</span>
               </div>
               <button
                 type="button"
@@ -396,27 +398,30 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 className="text-xs font-bold text-blue-700 hover:text-blue-900 flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-blue-200 shadow-2xs cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>إضافة عميل جديد</span>
+                <span>{tr('إضافة عميل جديد', 'Add new customer')}</span>
               </button>
             </div>
 
             {/* Customer Select Dropdown / Quick List */}
             <div className="flex flex-col gap-2">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="ابحث باسم العميل أو رقم الهاتف..."
+                  placeholder={tr('ابحث باسم العميل أو رقم الهاتف...', 'Search by customer name or phone...')}
                   value={customerSearchQuery}
                   onChange={(e) => setCustomerSearchQuery(e.target.value)}
-                  className="w-full h-8 pr-8 pl-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
+                  className="w-full h-8 ps-8 pe-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
                 />
               </div>
 
               <div className="max-h-36 overflow-y-auto divide-y divide-slate-100 bg-white rounded-xl border border-slate-200 p-1">
                 {filteredCustomerList.length === 0 ? (
                   <div className="p-3 text-center text-xs text-slate-400">
-                    لا يوجد عميل بهذا الاسم. اضغط على "+ إضافة عميل جديد" لتسجيله فوراً.
+                    {tr(
+                      'لا يوجد عميل بهذا الاسم. اضغط على "+ إضافة عميل جديد" لتسجيله فوراً.',
+                      'No customer with this name. Click "+ Add new customer" to register one now.'
+                    )}
                   </div>
                 ) : (
                   filteredCustomerList.map((cust) => {
@@ -439,9 +444,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                             ({cust.phone})
                           </span>
                         </div>
-                        <div className="text-left font-mono text-[11px]">
+                        <div className="text-end font-mono text-[11px]">
                           <span className={`text-[9px] block ${isSelected ? 'text-amber-100' : 'text-slate-400'}`}>
-                            الرصيد المدين
+                            {tr('الرصيد المدين', 'Debt balance')}
                           </span>
                           <span>{cust.current_debt_balance.toFixed(2)} {settings.currency_symbol}</span>
                         </div>
@@ -458,11 +463,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 <div className="flex items-center gap-2">
                   <Check className="w-4 h-4 text-emerald-600" />
                   <span>
-                    العميل المختار: <strong>{selectedCustomerObj.name}</strong> ({selectedCustomerObj.phone})
+                    {tr('العميل المختار', 'Selected customer')}: <strong>{selectedCustomerObj.name}</strong> ({selectedCustomerObj.phone})
                   </span>
                 </div>
                 <span className="font-mono font-bold text-emerald-800">
-                  الرصيد السابق: {selectedCustomerObj.current_debt_balance.toFixed(2)} {settings.currency_symbol}
+                  {tr('الرصيد السابق', 'Previous balance')}: {selectedCustomerObj.current_debt_balance.toFixed(2)} {settings.currency_symbol}
                 </span>
               </div>
             ) : (
@@ -496,14 +501,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   onClick={() => setPaidInput('0')}
                   className="flex-1 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 cursor-pointer shadow-2xs"
                 >
-                  بدون دفعة (0)
+                  {tr('بدون دفعة', 'No payment')} (0)
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaidInput(String(roundMoney(grandTotal / 2)))}
                   className="flex-1 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 cursor-pointer shadow-2xs"
                 >
-                  النصف ({(grandTotal / 2).toFixed(2)})
+                  {tr('النصف', 'Half')} ({(grandTotal / 2).toFixed(2)})
                 </button>
               </div>
             </div>
@@ -525,7 +530,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             className="flex-1 text-base sm:text-lg font-black rounded-xl shadow-md cursor-pointer"
             icon={<Check className="w-5 h-5 sm:w-6 sm:h-6" />}
           >
-            {paymentMethod === 'CREDIT' ? 'تأكيد البيع الآجل وتسجيل الذمة' : t('complete_sale_btn')}
+            {paymentMethod === 'CREDIT'
+              ? tr('تأكيد البيع الآجل وتسجيل الذمة', 'Confirm credit sale and record the debt')
+              : t('complete_sale_btn')}
           </Button>
         </div>
       </div>
@@ -534,30 +541,30 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       <Modal
         isOpen={isQuickAddCustomerOpen}
         onClose={() => setIsQuickAddCustomerOpen(false)}
-        title="إضافة عميل جديد سريع"
+        title={tr('إضافة عميل جديد سريع', 'Quick add customer')}
         maxWidth="sm"
       >
         <form onSubmit={handleQuickAddCustomer} className="flex flex-col gap-3">
           <Input
-            label="اسم العميل"
+            label={tr('اسم العميل', 'Customer name')}
             value={quickName}
             onChange={(e) => setQuickName(e.target.value)}
-            placeholder="مثال: صالح العلي"
+            placeholder={tr('مثال: صالح العلي', 'e.g. Saleh Al-Ali')}
             required
             autoFocus
           />
           <Input
-            label="رقم الهاتف"
+            label={tr('رقم الهاتف', 'Phone number')}
             value={quickPhone}
             onChange={(e) => setQuickPhone(e.target.value)}
-            placeholder="مثال: 0791234567"
+            placeholder={tr('مثال: 0791234567', 'e.g. 0791234567')}
             required
           />
           <Input
-            label="ملاحظات (اختياري)"
+            label={tr('ملاحظات (اختياري)', 'Notes (optional)')}
             value={quickNotes}
             onChange={(e) => setQuickNotes(e.target.value)}
-            placeholder="مثال: زبون دائم"
+            placeholder={tr('مثال: زبون دائم', 'e.g. regular customer')}
           />
 
           <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -569,7 +576,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               {t('cancel_btn')}
             </Button>
             <Button variant="primary" type="submit" loading={quickAddLoading} className="font-bold">
-              إضافة وتحديد العميل
+              {tr('إضافة وتحديد العميل', 'Add and select customer')}
             </Button>
           </div>
         </form>

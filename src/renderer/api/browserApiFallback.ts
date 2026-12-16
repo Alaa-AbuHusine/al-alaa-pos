@@ -30,6 +30,7 @@ import { PERMISSIONS, ROLE_DEFAULT_PERMISSIONS } from '../../shared/constants/pe
 import { DEFAULT_SETTINGS } from '../../shared/constants/defaults';
 import { calculateCartTotals, calculateCashChange, roundMoney } from '../../domain/calculationEngine';
 import { formatInvoiceNumber } from '../../domain/invoiceNumberGenerator';
+import { formatTime12h, toLocalDateString } from '../../shared/utils/dateTime';
 
 const STORAGE_KEYS = {
   PRODUCTS: 'pos_demo_products',
@@ -379,10 +380,10 @@ export function setupBrowserApiFallback(): void {
             (cleanUser === '1001' && u.username === 'admin')
         );
         if (!user || user.password !== password) {
-          return { success: false, error: 'الرقم الوظيفي أو كلمة المرور غير صحيحة' };
+          return { success: false, error: 'الرقم الوظيفي أو كلمة المرور غير صحيحة / Invalid employee ID or password' };
         }
         if (user.active === 0) {
-          return { success: false, error: 'هذا الحساب معطل، يرجى مراجعة مسؤول النظام' };
+          return { success: false, error: 'هذا الحساب معطل، يرجى مراجعة مسؤول النظام / Account is deactivated' };
         }
         const role = INITIAL_ROLES.find((r) => r.id === user.role_id) || INITIAL_ROLES[2];
         const permissions = role.permissions || [];
@@ -489,7 +490,7 @@ export function setupBrowserApiFallback(): void {
       update: async (data: UpdateProductInput) => {
         const list = load<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
         const idx = list.findIndex((p) => p.id === data.id);
-        if (idx === -1) return { success: false, error: 'المنتج غير موجود' };
+        if (idx === -1) return { success: false, error: 'المنتج غير موجود / Product not found' };
 
         const current = list[idx];
         const updated: Product = {
@@ -541,7 +542,7 @@ export function setupBrowserApiFallback(): void {
       update: async (data: { id: number; name_ar: string; name_en?: string; active: number }) => {
         const list = load<Category[]>(STORAGE_KEYS.CATEGORIES, INITIAL_CATEGORIES);
         const cat = list.find((c) => c.id === data.id);
-        if (!cat) return { success: false, error: 'التصنيف غير موجود' };
+        if (!cat) return { success: false, error: 'التصنيف غير موجود / Category not found' };
         cat.name_ar = data.name_ar;
         if (data.name_en !== undefined) cat.name_en = data.name_en;
         cat.active = data.active;
@@ -568,10 +569,10 @@ export function setupBrowserApiFallback(): void {
         for (const item of data.items) {
           const p = products.find((x) => x.id === item.product_id);
           if (!p || p.active === 0) {
-            return { success: false, error: `المنتج ${item.name_ar} غير متوفر للبيع` };
+            return { success: false, error: `المنتج ${item.name_ar} غير متوفر للبيع / Product [${item.name_ar}] is not available for sale` };
           }
           if (p.track_inventory && !settings.allow_negative_stock && p.stock_quantity < item.quantity) {
-            return { success: false, error: `الكمية غير متوفرة من [${p.name_ar}]. المتاح: ${p.stock_quantity}` };
+            return { success: false, error: `الكمية غير متوفرة من [${p.name_ar}]. المتاح: ${p.stock_quantity} / Not enough stock for [${p.name_ar}]. Available: ${p.stock_quantity}` };
           }
         }
 
@@ -589,7 +590,7 @@ export function setupBrowserApiFallback(): void {
         if (data.paymentMethod === 'CASH') {
           const cashVal = calculateCashChange(totals.grandTotal, paidAmount);
           if (!cashVal.isValid) {
-            return { success: false, error: 'المبلغ المدفوع أقل من إجمالي الفاتورة' };
+            return { success: false, error: 'المبلغ المدفوع أقل من إجمالي الفاتورة / Paid amount is less than the invoice total' };
           }
           changeAmount = cashVal.change;
         } else {
@@ -635,7 +636,7 @@ export function setupBrowserApiFallback(): void {
         let debtAmount = 0;
         if (data.paymentMethod === 'CREDIT') {
           if (!selectedCust) {
-            return { success: false, error: 'العميل غير موجود لإتمام البيع الآجل' };
+            return { success: false, error: 'العميل غير موجود لإتمام البيع الآجل / Customer not found for the credit sale' };
           }
           paidAmount = Math.max(0, Math.min(paidAmount, totals.grandTotal));
           debtAmount = roundMoney(totals.grandTotal - paidAmount);
@@ -812,8 +813,8 @@ export function setupBrowserApiFallback(): void {
         const txs = load<InventoryTransaction[]>(STORAGE_KEYS.INVENTORY_TXS, []);
 
         const sale = sales.find((s) => s.id === saleId);
-        if (!sale) return { success: false, error: 'الفاتورة غير موجودة' };
-        if (sale.status === 'VOIDED') return { success: false, error: 'الفاتورة ملغاة مسبقاً' };
+        if (!sale) return { success: false, error: 'الفاتورة غير موجودة / Sale not found' };
+        if (sale.status === 'VOIDED') return { success: false, error: 'الفاتورة ملغاة مسبقاً / Sale already voided' };
 
         sale.status = 'VOIDED';
         sale.notes = reason;
@@ -883,7 +884,7 @@ export function setupBrowserApiFallback(): void {
         const txs = load<CustomerTransaction[]>(STORAGE_KEYS.CUSTOMER_TXS, []);
         const cleanPhone = data.phone.trim();
         if (list.some((c) => c.phone.trim() === cleanPhone)) {
-          return { success: false, error: 'رقم الهاتف مستخدم لعميل آخر' };
+          return { success: false, error: 'رقم الهاتف مستخدم لعميل آخر / Phone number belongs to another customer' };
         }
         const nextId = list.length > 0 ? Math.max(...list.map((c) => c.id)) + 1 : 1;
         const initialDebt = roundMoney(data.initial_debt || 0);
@@ -920,11 +921,11 @@ export function setupBrowserApiFallback(): void {
       update: async (data: UpdateCustomerInput) => {
         const list = load<Customer[]>(STORAGE_KEYS.CUSTOMERS, INITIAL_CUSTOMERS);
         const cust = list.find((c) => c.id === data.id);
-        if (!cust) return { success: false, error: 'العميل غير موجود' };
+        if (!cust) return { success: false, error: 'العميل غير موجود / Customer not found' };
 
         const cleanPhone = data.phone.trim();
         if (list.some((c) => c.id !== data.id && c.phone.trim() === cleanPhone)) {
-          return { success: false, error: 'رقم الهاتف مستخدم لعميل آخر' };
+          return { success: false, error: 'رقم الهاتف مستخدم لعميل آخر / Phone number belongs to another customer' };
         }
 
         cust.name = data.name.trim();
@@ -937,9 +938,9 @@ export function setupBrowserApiFallback(): void {
       delete: async (id: number) => {
         let list = load<Customer[]>(STORAGE_KEYS.CUSTOMERS, INITIAL_CUSTOMERS);
         const cust = list.find((c) => c.id === id);
-        if (!cust) return { success: false, error: 'العميل غير موجود' };
+        if (!cust) return { success: false, error: 'العميل غير موجود / Customer not found' };
         if (cust.current_debt_balance > 0.001) {
-          return { success: false, error: 'لا يمكن حذف عميل عليه ديون قائمة' };
+          return { success: false, error: 'لا يمكن حذف عميل عليه ديون قائمة / A customer with outstanding debt cannot be deleted' };
         }
         list = list.filter((c) => c.id !== id);
         save(STORAGE_KEYS.CUSTOMERS, list);
@@ -949,7 +950,7 @@ export function setupBrowserApiFallback(): void {
         const list = load<Customer[]>(STORAGE_KEYS.CUSTOMERS, INITIAL_CUSTOMERS);
         const txs = load<CustomerTransaction[]>(STORAGE_KEYS.CUSTOMER_TXS, []);
         const cust = list.find((c) => c.id === data.customerId);
-        if (!cust) return { success: false, error: 'العميل غير موجود' };
+        if (!cust) return { success: false, error: 'العميل غير موجود / Customer not found' };
 
         const payAmt = roundMoney(data.amount);
         const prevBal = cust.current_debt_balance;
@@ -1006,7 +1007,7 @@ export function setupBrowserApiFallback(): void {
         const products = load<Product[]>(STORAGE_KEYS.PRODUCTS, INITIAL_PRODUCTS);
         const txs = load<InventoryTransaction[]>(STORAGE_KEYS.INVENTORY_TXS, []);
         const p = products.find((x) => x.id === data.productId);
-        if (!p) return { success: false, error: 'المنتج غير موجود' };
+        if (!p) return { success: false, error: 'المنتج غير موجود / Product not found' };
 
         const prev = p.stock_quantity;
         p.stock_quantity += data.quantity;
@@ -1079,7 +1080,7 @@ export function setupBrowserApiFallback(): void {
       update: async (data: UpdateUserInput) => {
         const users = load<StoredUser[]>(STORAGE_KEYS.USERS, INITIAL_USERS);
         const u = users.find((x) => x.id === data.id);
-        if (!u) return { success: false, error: 'المستخدم غير موجود' };
+        if (!u) return { success: false, error: 'المستخدم غير موجود / User not found' };
         if (data.display_name) u.display_name = data.display_name;
         if (data.role_id) {
           u.role_id = data.role_id;
@@ -1112,8 +1113,8 @@ export function setupBrowserApiFallback(): void {
     reports: {
       getDailySummary: async (dateStr: string): Promise<DailyReportSummary> => {
         const sales = load<Sale[]>(STORAGE_KEYS.SALES, []).filter((s) => s.status === 'COMPLETED');
-        const targetDate = dateStr || new Date().toISOString().split('T')[0];
-        const daySales = sales.filter((s) => s.created_at.startsWith(targetDate));
+        const targetDate = dateStr || toLocalDateString();
+        const daySales = sales.filter((s) => toLocalDateString(new Date(s.created_at)) === targetDate);
 
         const totalSales = daySales.reduce((sum, s) => sum + s.total_amount, 0);
         const cashSales = daySales.filter((s) => s.payment_method === 'CASH').reduce((sum, s) => sum + s.total_amount, 0);
@@ -1213,8 +1214,8 @@ export function setupBrowserApiFallback(): void {
           storePhone: settings.store_phone,
           currencySymbol: settings.currency_symbol,
           invoiceNumber: sale.invoice_number,
-          date: saleDate.toLocaleDateString('ar-SA'),
-          time: saleDate.toLocaleTimeString('ar-SA'),
+          date: toLocalDateString(saleDate),
+          time: formatTime12h(saleDate),
           cashierName: sale.user_display_name || "Ala'a Hakim",
           items: (sale.items || []).map((i) => ({
             name: i.product_name_snapshot,
@@ -1244,7 +1245,7 @@ export function setupBrowserApiFallback(): void {
       }),
       restoreBackup: async () => ({
         success: true,
-        message: 'تمت استعادة البيانات بنجاح في المتصفح',
+        message: 'تمت استعادة البيانات بنجاح في المتصفح / Data restored in the browser',
       }),
     },
 

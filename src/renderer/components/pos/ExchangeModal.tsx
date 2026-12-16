@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from '../../i18n';
+import { formatTime12h, parseDbTimestamp, toLocalDateString } from '../../../shared/utils/dateTime';
 import { usePosCartStore } from '../../stores/posCartStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useUiStore } from '../../stores/uiStore';
@@ -205,7 +206,7 @@ export const ExchangeModal: React.FC<ExchangeModalProps> = ({ isOpen, onClose })
           </label>
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="w-5 h-5 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-5 h-5 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -219,7 +220,7 @@ export const ExchangeModal: React.FC<ExchangeModalProps> = ({ isOpen, onClose })
                   }
                 }}
                 placeholder={language === 'ar' ? 'امسح رمز الفاتورة أو اكتب مثلاً: 100001' : 'Scan or type invoice #, e.g. 100001'}
-                className="w-full h-12 pr-11 pl-4 bg-white border-2 border-blue-400 focus:border-blue-600 rounded-xl text-sm font-bold font-mono focus:outline-none focus:ring-4 focus:ring-blue-500/10 shadow-xs"
+                className="w-full h-12 ps-11 pe-4 bg-white border-2 border-blue-400 focus:border-blue-600 rounded-xl text-sm font-bold font-mono focus:outline-none focus:ring-4 focus:ring-blue-500/10 shadow-xs"
                 autoFocus
               />
             </div>
@@ -269,7 +270,7 @@ export const ExchangeModal: React.FC<ExchangeModalProps> = ({ isOpen, onClose })
                     <div className="flex items-center justify-between text-[11px] text-slate-500">
                       <span className="flex items-center gap-1">
                         <Calendar className="w-3 h-3 text-slate-400" />
-                        {new Date(sale.created_at).toLocaleTimeString(language === 'ar' ? 'ar-SA' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
+                        {formatTime12h(parseDbTimestamp(sale.created_at), false)}
                       </span>
                       <span>{sale.items?.length || 0} {t('pieces')}</span>
                     </div>
@@ -299,7 +300,7 @@ export const ExchangeModal: React.FC<ExchangeModalProps> = ({ isOpen, onClose })
                     </span>
                   </div>
                   <div className="flex items-center gap-3 text-xs text-slate-500 mt-0.5">
-                    <span>{new Date(selectedSale.created_at).toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-US')}</span>
+                    <span>{toLocalDateString(parseDbTimestamp(selectedSale.created_at))}</span>
                     <span>• {selectedSale.user_display_name || t('cashier')}</span>
                     <span className="font-black text-slate-800">
                       {t('col_total')}: {selectedSale.total_amount.toFixed(2)} {settings.currency_symbol}

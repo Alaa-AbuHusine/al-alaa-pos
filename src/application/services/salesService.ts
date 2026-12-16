@@ -4,6 +4,7 @@ import { Sale } from '../../shared/types/models.types';
 import { CreateSaleInput } from '../../shared/types/ipc.types';
 import { ReceiptData } from '../../shared/types/printer.types';
 import { CreateSaleSchema } from '../../shared/validation/schemas';
+import { formatTime12h, parseDbTimestamp, toLocalDateString } from '../../shared/utils/dateTime';
 
 export class SalesService {
   constructor(
@@ -22,7 +23,7 @@ export class SalesService {
       if (!validation.success) {
         return {
           success: false,
-          error: validation.error.errors.map((e) => e.message).join(', '),
+          error: validation.error.errors.map((e) => e.message).join('\n'),
         };
       }
 
@@ -72,7 +73,7 @@ export class SalesService {
 
   generateReceiptData(sale: Sale): ReceiptData {
     const settings = this.settingsRepo.getAll();
-    const dateObj = new Date(sale.created_at);
+    const dateObj = parseDbTimestamp(sale.created_at);
 
     const items = (sale.items || []).map((item) => ({
       name: item.product_name_snapshot,
@@ -97,20 +98,13 @@ export class SalesService {
       saleType = paymentMethodLabel;
     }
 
-    const yyyy = dateObj.getFullYear();
-    const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
-    const dd = String(dateObj.getDate()).padStart(2, '0');
-    const hh = String(dateObj.getHours()).padStart(2, '0');
-    const min = String(dateObj.getMinutes()).padStart(2, '0');
-    const ss = String(dateObj.getSeconds()).padStart(2, '0');
-
     return {
       storeName: settings.store_name,
       storeAddress: settings.store_address,
       storePhone: settings.store_phone,
       invoiceNumber: sale.invoice_number,
-      date: `${yyyy}-${mm}-${dd}`,
-      time: `${hh}:${min}:${ss}`,
+      date: toLocalDateString(dateObj),
+      time: formatTime12h(dateObj),
       cashierName: sale.user_display_name || "Ala'a Hakim",
       customerName: sale.customer_name_snapshot || null,
       customerPhone: sale.customer_phone_snapshot || null,

@@ -30,7 +30,7 @@ export const ToastContainer: React.FC = () => {
         >
           <div className="flex items-center gap-3">
             {icons[toast.type]}
-            <p className="text-sm font-medium">{toast.message}</p>
+            <p className="text-sm font-medium whitespace-pre-line">{toast.message}</p>
           </div>
           <button
             onClick={() => removeToast(toast.id)}

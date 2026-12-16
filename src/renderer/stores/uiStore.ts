@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { localizeMessage } from '../i18n';
 
 export type PageRoute =
   | 'pos'
@@ -32,7 +33,7 @@ export const useUiStore = create<UiState>((set) => ({
   showToast: (message, type = 'success') => {
     const id = `toast-${Date.now()}-${Math.random()}`;
     set((state) => ({
-      toasts: [...state.toasts, { id, message, type }],
+      toasts: [...state.toasts, { id, message: localizeMessage(message), type }],
     }));
 
     setTimeout(() => {

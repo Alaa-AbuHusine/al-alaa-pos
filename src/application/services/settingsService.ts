@@ -26,7 +26,7 @@ export class SettingsService {
 
       return { success: true };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل تحديث الإعدادات' };
+      return { success: false, error: err.message || 'فشل تحديث الإعدادات / Failed to update settings' };
     }
   }
 }

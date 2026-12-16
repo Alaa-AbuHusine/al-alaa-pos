@@ -51,7 +51,7 @@ export class SaleRepository {
         if (prod.track_inventory === 1 && !allowNegativeStock) {
           if (prod.stock_quantity < item.quantity) {
             throw new Error(
-              `الكمية المطلوبة من [${prod.name_ar}] (${item.quantity}) غير متوفرة. المتبقي: ${prod.stock_quantity}`
+              `الكمية المطلوبة من [${prod.name_ar}] (${item.quantity}) غير متوفرة. المتبقي: ${prod.stock_quantity} / Not enough stock for [${prod.name_ar}] (${item.quantity} requested). Remaining: ${prod.stock_quantity}`
             );
           }
         }

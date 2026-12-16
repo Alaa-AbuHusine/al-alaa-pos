@@ -38,7 +38,7 @@ export class ProductService {
       if (!validation.success) {
         return {
           success: false,
-          error: validation.error.errors.map((e) => e.message).join(', '),
+          error: validation.error.errors.map((e) => e.message).join('\n'),
         };
       }
 
@@ -54,7 +54,7 @@ export class ProductService {
           if (bc.barcode.trim()) {
             const existingBc = this.productRepo.findByBarcode(bc.barcode);
             if (existingBc) {
-              return { success: false, error: `الباركود [${bc.barcode}] مستخدم مسبقاً للمنتج [${existingBc.name_ar}]` };
+              return { success: false, error: `الباركود [${bc.barcode}] مستخدم مسبقاً للمنتج [${existingBc.name_ar}] / Barcode [${bc.barcode}] is already used by product [${existingBc.name_ar}]` };
             }
           }
         }
@@ -72,7 +72,7 @@ export class ProductService {
 
       return { success: true, product };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل إضافة المنتج' };
+      return { success: false, error: err.message || 'فشل إضافة المنتج / Failed to create the product' };
     }
   }
 
@@ -82,7 +82,7 @@ export class ProductService {
       if (!validation.success) {
         return {
           success: false,
-          error: validation.error.errors.map((e) => e.message).join(', '),
+          error: validation.error.errors.map((e) => e.message).join('\n'),
         };
       }
 
@@ -105,7 +105,7 @@ export class ProductService {
           if (bc.barcode.trim()) {
             const existingBc = this.productRepo.findByBarcode(bc.barcode);
             if (existingBc && existingBc.id !== input.id) {
-              return { success: false, error: `الباركود [${bc.barcode}] مستخدم مسبقاً للمنتج [${existingBc.name_ar}]` };
+              return { success: false, error: `الباركود [${bc.barcode}] مستخدم مسبقاً للمنتج [${existingBc.name_ar}] / Barcode [${bc.barcode}] is already used by product [${existingBc.name_ar}]` };
             }
           }
         }
@@ -124,7 +124,7 @@ export class ProductService {
 
       return { success: true, product: updated };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل تعديل المنتج' };
+      return { success: false, error: err.message || 'فشل تعديل المنتج / Failed to update the product' };
     }
   }
 
@@ -132,7 +132,7 @@ export class ProductService {
     try {
       const prod = this.productRepo.getById(id);
       if (!prod) {
-        return { success: false, error: 'المنتج غير موجود' };
+        return { success: false, error: 'المنتج غير موجود / Product not found' };
       }
 
       this.productRepo.delete(id);
@@ -147,7 +147,7 @@ export class ProductService {
 
       return { success: true };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل حذف المنتج' };
+      return { success: false, error: err.message || 'فشل حذف المنتج / Failed to delete the product' };
     }
   }
 
@@ -165,7 +165,7 @@ export class ProductService {
       const cat = this.categoryRepo.create(data);
       return { success: true, category: cat };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل إضافة التصنيف' };
+      return { success: false, error: err.message || 'فشل إضافة التصنيف / Failed to create the category' };
     }
   }
 
@@ -178,7 +178,7 @@ export class ProductService {
       const cat = this.categoryRepo.update(data);
       return { success: true, category: cat };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل تعديل التصنيف' };
+      return { success: false, error: err.message || 'فشل تعديل التصنيف / Failed to update the category' };
     }
   }
 
@@ -187,7 +187,7 @@ export class ProductService {
       this.categoryRepo.delete(id);
       return { success: true };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل حذف التصنيف' };
+      return { success: false, error: err.message || 'فشل حذف التصنيف / Failed to delete the category' };
     }
   }
 }

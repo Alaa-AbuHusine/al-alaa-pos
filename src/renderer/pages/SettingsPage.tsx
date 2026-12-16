@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation, Language } from '../i18n';
+import { formatTime12h, toLocalDateString } from '../../shared/utils/dateTime';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUiStore } from '../stores/uiStore';
 import { Button } from '../components/common/Button';
@@ -20,7 +21,7 @@ import {
 } from 'lucide-react';
 
 export const SettingsPage: React.FC = () => {
-  const { t, language, setLanguage } = useTranslation();
+  const { t, tr, language, setLanguage } = useTranslation();
   const { settings, updateSettings, fetchSettings } = useSettingsStore();
   const { showToast } = useUiStore();
 
@@ -113,11 +114,11 @@ export const SettingsPage: React.FC = () => {
           );
           setIsConfirmClearOpen(false);
         } else {
-          showToast(res.error || 'فشل تصفير العمليات', 'error');
+          showToast(res.error || tr('فشل تصفير العمليات', 'Failed to reset transactions'), 'error');
         }
       }
     } catch (err: any) {
-      showToast(err?.message || 'فشل تصفير العمليات', 'error');
+      showToast(err?.message || tr('فشل تصفير العمليات', 'Failed to reset transactions'), 'error');
     } finally {
       setClearSalesLoading(false);
     }
@@ -132,8 +133,8 @@ export const SettingsPage: React.FC = () => {
           storeAddress: formState.store_address,
           storePhone: formState.store_phone,
           invoiceNumber: '000000',
-          date: now.toLocaleDateString(language === 'ar' ? 'ar-SA' : 'en-US'),
-          time: now.toLocaleTimeString(language === 'ar' ? 'ar-SA' : 'en-US'),
+          date: toLocalDateString(now),
+          time: formatTime12h(now),
           cashierName: 'تجربة الطباعة',
           items: [
             {
@@ -159,7 +160,7 @@ export const SettingsPage: React.FC = () => {
         showToast(language === 'ar' ? 'تم إرسال أمر الطباعة التجريبية' : 'Test print sent', 'info');
       }
     } catch (err: any) {
-      showToast(err?.message || 'تعذر الطباعة', 'error');
+      showToast(err?.message || tr('تعذر الطباعة', 'Printing failed'), 'error');
     }
   };
 
@@ -359,7 +360,7 @@ export const SettingsPage: React.FC = () => {
             </div>
 
             <Input
-              label={t('receipt_footer') + ' (العربية)'}
+              label={`${t('receipt_footer')} (${tr('العربية', 'Arabic')})`}
               value={formState.receipt_footer_ar}
               onChange={(e) => handleChange('receipt_footer_ar', e.target.value)}
             />

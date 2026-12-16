@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { CartItem, CartTotals, DiscountType, HeldSale, Product } from '../../shared/types/models.types';
 import { calculateCartTotals, calculateLineItem, roundMoney } from '../../domain/calculationEngine';
+import { trNow, useI18nStore } from '../i18n';
 
 interface ReturnItemInput {
   product_id: number;
@@ -399,12 +400,15 @@ export const usePosCartStore = create<PosCartState>((set, get) => ({
 
     const newHeld: HeldSale = {
       id: `HOLD-${Date.now()}`,
-      heldAt: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
+      heldAt: new Date().toLocaleTimeString(useI18nStore.getState().language === 'ar' ? 'ar-JO' : 'en-GB', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
       customerNote:
         customerNote ||
         (exchangeInvoiceNumber
-          ? `استبدال عن ${exchangeInvoiceNumber}`
-          : `فاتورة معلقة (${items.length} أصناف)`),
+          ? trNow(`استبدال عن ${exchangeInvoiceNumber}`, `Exchange for ${exchangeInvoiceNumber}`)
+          : trNow(`فاتورة معلقة (${items.length} أصناف)`, `Held invoice (${items.length} items)`)),
       items: [...items],
       invoiceDiscountType,
       invoiceDiscountValue,

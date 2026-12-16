@@ -73,10 +73,10 @@ export class CustomerService {
   } {
     try {
       if (!data.customerId) {
-        return { success: false, error: 'رقم العميل مطلوب' };
+        return { success: false, error: 'رقم العميل مطلوب / Customer ID is required' };
       }
       if (!data.amount || data.amount <= 0) {
-        return { success: false, error: 'مبلغ الدفعة يجب أن يكون أكبر من الصفر' };
+        return { success: false, error: 'مبلغ الدفعة يجب أن يكون أكبر من الصفر / Payment amount must be greater than 0' };
       }
 
       const result = this.customerRepo.registerPayment(data);
@@ -86,7 +86,7 @@ export class CustomerService {
         customer: result.customer,
       };
     } catch (err: any) {
-      return { success: false, error: err.message || 'فشل تسجيل الدفعة' };
+      return { success: false, error: err.message || 'فشل تسجيل الدفعة / Failed to record the payment' };
     }
   }
 

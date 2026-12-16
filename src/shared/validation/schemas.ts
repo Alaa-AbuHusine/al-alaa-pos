@@ -13,8 +13,8 @@ export const ProductSchema = z.object({
   description: z.string().optional().nullable(),
   category_id: z.number().optional().nullable(),
   brand: z.string().optional().nullable(),
-  cost_price: z.number().min(0, 'سعر التكلفة يجب أن يكون 0 أو أكثر'),
-  selling_price: z.number().min(0.01, 'سعر البيع يجب أن يكون أكبر من 0'),
+  cost_price: z.number().min(0, 'سعر التكلفة يجب أن يكون 0 أو أكثر / Cost price must be 0 or more'),
+  selling_price: z.number().min(0.01, 'سعر البيع يجب أن يكون أكبر من 0 / Selling price must be greater than 0'),
   tax_rate: z.number().min(0).default(15),
   track_inventory: z.number().min(0).max(1).default(1),
   initial_stock: z.number().optional().default(0),
@@ -26,7 +26,7 @@ export const ProductSchema = z.object({
   barcodes: z
     .array(
       z.object({
-        barcode: z.string().min(1, 'الباركود مطلوب'),
+        barcode: z.string().min(1, 'الباركود مطلوب / Barcode is required'),
         is_primary: z.number().min(0).max(1).default(0),
       })
     )
@@ -35,7 +35,7 @@ export const ProductSchema = z.object({
 
 export const CategorySchema = z.object({
   id: z.number().optional(),
-  name_ar: z.string().min(1, 'اسم التصنيف بالعربية مطلوب'),
+  name_ar: z.string().min(1, 'اسم التصنيف بالعربية مطلوب / Arabic category name is required'),
   name_en: z.string().optional().nullable(),
   parent_id: z.number().optional().nullable(),
   active: z.number().min(0).max(1).default(1),
@@ -49,7 +49,7 @@ export const CartItemSchema = z.object({
   name_en: z.string().optional().nullable(),
   unit_price: z.number().min(0),
   cost_price: z.number().min(0).optional().default(0),
-  quantity: z.number().refine((val) => val !== 0, 'الكمية يجب ألا تكون صفراً'),
+  quantity: z.number().refine((val) => val !== 0, 'الكمية يجب ألا تكون صفراً / Quantity cannot be zero'),
   stock_quantity: z.number().optional().default(0),
   track_inventory: z.number().optional().default(1),
   tax_rate: z.number().min(0).optional().default(0),
@@ -73,7 +73,7 @@ export const CreateSaleSchema = z.object({
   customerId: z.number().optional().nullable(),
   customerName: z.string().optional().nullable(),
   customerPhone: z.string().optional().nullable(),
-  items: z.array(CartItemSchema).min(1, 'يجب أن تحتوي الفاتورة على منتج واحد على الأقل'),
+  items: z.array(CartItemSchema).min(1, 'يجب أن تحتوي الفاتورة على منتج واحد على الأقل / The invoice must contain at least one product'),
   invoiceDiscountType: z.enum(['PERCENTAGE', 'FIXED']),
   invoiceDiscountValue: z.number().min(0),
   paymentMethod: z.enum(['CASH', 'CARD', 'CREDIT', 'SPLIT', 'WALLET', 'BANK_TRANSFER']),
@@ -83,15 +83,15 @@ export const CreateSaleSchema = z.object({
 
 export const CustomerSchema = z.object({
   id: z.number().optional(),
-  name: z.string().min(1, 'اسم العميل مطلوب'),
-  phone: z.string().min(1, 'رقم الهاتف مطلوب'),
+  name: z.string().min(1, 'اسم العميل مطلوب / Customer name is required'),
+  phone: z.string().min(1, 'رقم الهاتف مطلوب / Phone number is required'),
   initial_debt: z.number().min(0).optional(),
   notes: z.string().optional().nullable(),
 });
 
 export const StockAdjustmentSchema = z.object({
   productId: z.number(),
-  quantity: z.number().refine((val) => val !== 0, 'يجب أن تكون الكمية غير صفرية'),
+  quantity: z.number().refine((val) => val !== 0, 'يجب أن تكون الكمية غير صفرية / Quantity cannot be zero'),
   type: z.enum(['ADJUSTMENT_IN', 'ADJUSTMENT_OUT', 'PURCHASE']),
   note: z.string().optional(),
   userId: z.number(),
@@ -107,7 +107,7 @@ export const UserFormSchema = z.object({
 });
 
 export const SettingsSchema = z.object({
-  store_name: z.string().min(1, 'اسم المتجر مطلوب'),
+  store_name: z.string().min(1, 'اسم المتجر مطلوب / Store name is required'),
   store_address: z.string().default(''),
   store_phone: z.string().default(''),
   currency: z.string().default('JOD'),

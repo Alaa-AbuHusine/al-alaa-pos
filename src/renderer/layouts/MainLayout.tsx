@@ -82,7 +82,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
             <div className="w-6 h-6 rounded-full bg-blue-600/80 border border-blue-400/40 flex items-center justify-center font-bold text-[10px] text-white">
               {user?.display_name.charAt(0) || 'U'}
             </div>
-            <div className="text-right">
+            <div className="text-start">
               <div className="text-[11px] font-semibold text-white leading-tight">{user?.display_name}</div>
               <div className="text-[9px] text-slate-400 font-normal leading-none">
                 {user?.role_name === 'ADMIN' ? t('role_admin') : t('role_cashier')}

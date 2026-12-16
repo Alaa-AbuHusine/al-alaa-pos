@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '../i18n';
+import { formatDbDateTime } from '../../shared/utils/dateTime';
 import { useCustomerStore } from '../stores/customerStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useUiStore } from '../stores/uiStore';
@@ -29,7 +30,7 @@ import {
 } from 'lucide-react';
 
 export const CustomersPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { settings } = useSettingsStore();
   const { showToast } = useUiStore();
   const {
@@ -107,14 +108,14 @@ export const CustomersPage: React.FC = () => {
     if (!selectedCustomer) return;
     setPayAmount(String(selectedCustomer.current_debt_balance > 0 ? selectedCustomer.current_debt_balance : ''));
     setPayMethod('CASH');
-    setPayNotes('تسديد دفعة نقدية');
+    setPayNotes(tr('تسديد دفعة نقدية', 'Cash payment'));
     setIsPayModalOpen(true);
   };
 
   const handleSaveCustomer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim() || !formPhone.trim()) {
-      showToast('يرجى ملء الاسم ورقم الهاتف', 'warning');
+      showToast(tr('يرجى ملء الاسم ورقم الهاتف', 'Please fill in the name and phone number'), 'warning');
       return;
     }
 
@@ -128,10 +129,10 @@ export const CustomersPage: React.FC = () => {
           notes: formNotes,
         });
         if (res.success) {
-          showToast('تم تحديث بيانات العميل بنجاح', 'success');
+          showToast(tr('تم تحديث بيانات العميل بنجاح', 'Customer updated'), 'success');
           setIsEditModalOpen(false);
         } else {
-          showToast(res.error || 'فشل التحديث', 'error');
+          showToast(res.error || tr('فشل التحديث', 'Update failed'), 'error');
         }
       } else {
         const res = await createCustomer({
@@ -141,11 +142,11 @@ export const CustomersPage: React.FC = () => {
           notes: formNotes,
         });
         if (res.success && res.customer) {
-          showToast('تمت إضافة العميل بنجاح', 'success');
+          showToast(tr('تمت إضافة العميل بنجاح', 'Customer added'), 'success');
           setIsAddModalOpen(false);
           selectCustomer(res.customer);
         } else {
-          showToast(res.error || 'فشلت الإضافة', 'error');
+          showToast(res.error || tr('فشلت الإضافة', 'Failed to add'), 'error');
         }
       }
     } finally {
@@ -156,16 +157,21 @@ export const CustomersPage: React.FC = () => {
   const handleDeleteCustomer = async () => {
     if (!selectedCustomer) return;
     if (selectedCustomer.current_debt_balance > 0.001) {
-      showToast('لا يمكن حذف عميل عليه ديون قائمة', 'error');
+      showToast(tr('لا يمكن حذف عميل عليه ديون قائمة', 'A customer with outstanding debt cannot be deleted'), 'error');
       return;
     }
 
-    if (window.confirm(`هل أنت متأكد من حذف العميل [${selectedCustomer.name}]؟`)) {
+    if (window.confirm(
+        tr(
+          `هل أنت متأكد من حذف العميل [${selectedCustomer.name}]؟`,
+          `Are you sure you want to delete the customer [${selectedCustomer.name}]?`
+        )
+      )) {
       const res = await deleteCustomer(selectedCustomer.id);
       if (res.success) {
-        showToast('تم حذف العميل بنجاح', 'success');
+        showToast(tr('تم حذف العميل بنجاح', 'Customer deleted'), 'success');
       } else {
-        showToast(res.error || 'فشل الحذف', 'error');
+        showToast(res.error || tr('فشل الحذف', 'Delete failed'), 'error');
       }
     }
   };
@@ -175,7 +181,7 @@ export const CustomersPage: React.FC = () => {
     if (!selectedCustomer) return;
     const amountNum = parseFloat(payAmount);
     if (!amountNum || amountNum <= 0) {
-      showToast('يرجى إدخال مبلغ صحيح', 'warning');
+      showToast(tr('يرجى إدخال مبلغ صحيح', 'Please enter a valid amount'), 'warning');
       return;
     }
 
@@ -189,10 +195,10 @@ export const CustomersPage: React.FC = () => {
       });
 
       if (res.success) {
-        showToast('تم تسجيل دفعة السداد وتحديث الحساب بنجاح', 'success');
+        showToast(tr('تم تسجيل دفعة السداد وتحديث الحساب بنجاح', 'Payment recorded and account updated'), 'success');
         setIsPayModalOpen(false);
       } else {
-        showToast(res.error || 'فشل تسجيل الدفعة', 'error');
+        showToast(res.error || tr('فشل تسجيل الدفعة', 'Failed to record the payment'), 'error');
       }
     } finally {
       setFormSubmitting(false);
@@ -271,7 +277,7 @@ export const CustomersPage: React.FC = () => {
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="text-xl font-black font-mono text-slate-900">{customers.length}</span>
               <span className="text-xs text-rose-600 font-bold">
-                ({indebtedCustomersCount} عليهم ديون)
+                ({indebtedCustomersCount} {tr('عليهم ديون', 'with debts')})
               </span>
             </div>
           </div>
@@ -288,13 +294,13 @@ export const CustomersPage: React.FC = () => {
           {/* Search & Filter Bar */}
           <div className="p-3 border-b border-slate-100 flex flex-col gap-2 bg-slate-50/50">
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder={t('search_customer')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-9 pr-9 pl-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                className="w-full h-9 ps-9 pe-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
               />
             </div>
 
@@ -306,7 +312,7 @@ export const CustomersPage: React.FC = () => {
                   activeFilter === 'ALL' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                الكل ({customers.length})
+                {tr('الكل', 'All')} ({customers.length})
               </button>
               <button
                 onClick={() => setActiveFilter('DEBT_ONLY')}
@@ -316,7 +322,7 @@ export const CustomersPage: React.FC = () => {
                     : 'text-slate-600 hover:text-rose-700'
                 }`}
               >
-                عليهم دين ({indebtedCustomersCount})
+                {tr('عليهم دين', 'In debt')} ({indebtedCustomersCount})
               </button>
               <button
                 onClick={() => setActiveFilter('SETTLED')}
@@ -324,7 +330,7 @@ export const CustomersPage: React.FC = () => {
                   activeFilter === 'SETTLED' ? 'bg-white text-emerald-700 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                خالص ({customers.length - indebtedCustomersCount})
+                {tr('خالص', 'Settled')} ({customers.length - indebtedCustomersCount})
               </button>
             </div>
           </div>
@@ -332,7 +338,7 @@ export const CustomersPage: React.FC = () => {
           {/* Customer Cards List */}
           <div className="flex-1 overflow-y-auto divide-y divide-slate-100 p-2">
             {isLoading ? (
-              <div className="py-12 text-center text-xs text-slate-400">جاري تحميل العملاء...</div>
+              <div className="py-12 text-center text-xs text-slate-400">{tr('جاري تحميل العملاء...', 'Loading customers...')}</div>
             ) : filteredCustomers.length === 0 ? (
               <div className="py-12 text-center text-xs text-slate-400">{t('no_customers_found')}</div>
             ) : (
@@ -362,10 +368,10 @@ export const CustomersPage: React.FC = () => {
                       </div>
 
                       {/* Debt Badge */}
-                      <div className="text-left shrink-0">
+                      <div className="text-end shrink-0">
                         {hasDebt ? (
                           <div className="bg-rose-100 text-rose-800 px-2 py-0.5 rounded-lg border border-rose-200 flex flex-col items-end">
-                            <span className="text-[9px] font-bold">مطلوب</span>
+                            <span className="text-[9px] font-bold">{tr('مطلوب', 'Due')}</span>
                             <span className="text-xs font-black font-mono">
                               {customer.current_debt_balance.toFixed(2)} {settings.currency_symbol}
                             </span>
@@ -373,7 +379,7 @@ export const CustomersPage: React.FC = () => {
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">
                             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                            <span>خالص</span>
+                            <span>{tr('خالص', 'Settled')}</span>
                           </span>
                         )}
                       </div>
@@ -413,7 +419,7 @@ export const CustomersPage: React.FC = () => {
 
                 {/* Balance & Quick Actions */}
                 <div className="flex items-center gap-3">
-                  <div className="bg-slate-800/90 border border-slate-700 px-4 py-2 rounded-xl text-left">
+                  <div className="bg-slate-800/90 border border-slate-700 px-4 py-2 rounded-xl text-end">
                     <span className="text-[10px] font-bold text-slate-400 block">{t('current_debt')}</span>
                     <span
                       className={`text-lg font-black font-mono ${
@@ -446,7 +452,7 @@ export const CustomersPage: React.FC = () => {
                     onClick={handleDeleteCustomer}
                     disabled={selectedCustomer.current_debt_balance > 0.001}
                     className="w-9 h-9 rounded-xl bg-rose-950/40 hover:bg-rose-600 disabled:opacity-30 text-rose-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer border border-rose-900/50"
-                    title="حذف العميل"
+                    title={tr('حذف العميل', 'Delete customer')}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -494,18 +500,18 @@ export const CustomersPage: React.FC = () => {
                   /* Ledger Table */
                   transactions.length === 0 ? (
                     <div className="py-16 text-center text-xs text-slate-400">
-                      لا توجد حركات ديون أو دفعات سابقة لهذا العميل
+                      {tr('لا توجد حركات ديون أو دفعات سابقة لهذا العميل', 'No debt or payment history for this customer')}
                     </div>
                   ) : (
-                    <table className="w-full text-right border-collapse text-xs">
+                    <table className="w-full text-start border-collapse text-xs">
                       <thead className="bg-slate-100 text-slate-600 uppercase font-bold sticky top-0 border-b border-slate-200">
                         <tr>
-                          <th className="p-2.5">التاريخ والوقت</th>
-                          <th className="p-2.5">نوع الحركة</th>
-                          <th className="p-2.5">المرجع / الملاحظة</th>
-                          <th className="p-2.5 text-center">المبلغ</th>
-                          <th className="p-2.5 text-center">الرصيد السابق</th>
-                          <th className="p-2.5 text-left">الرصيد الجديد</th>
+                          <th className="p-2.5">{tr('التاريخ والوقت', 'Date & Time')}</th>
+                          <th className="p-2.5">{tr('نوع الحركة', 'Type')}</th>
+                          <th className="p-2.5">{tr('المرجع / الملاحظة', 'Reference / Note')}</th>
+                          <th className="p-2.5 text-center">{tr('المبلغ', 'Amount')}</th>
+                          <th className="p-2.5 text-center">{tr('الرصيد السابق', 'Previous Balance')}</th>
+                          <th className="p-2.5 text-end">{tr('الرصيد الجديد', 'New Balance')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -515,7 +521,7 @@ export const CustomersPage: React.FC = () => {
                           return (
                             <tr key={tx.id} className="hover:bg-slate-50/80 transition-colors">
                               <td className="p-2.5 font-mono text-slate-500">
-                                {new Date(tx.created_at).toLocaleString('ar-SA')}
+                                {formatDbDateTime(tx.created_at)}
                               </td>
                               <td className="p-2.5">
                                 <span
@@ -537,7 +543,7 @@ export const CustomersPage: React.FC = () => {
                               <td className="p-2.5 text-center font-mono text-slate-500">
                                 {tx.previous_balance.toFixed(2)}
                               </td>
-                              <td className="p-2.5 text-left font-mono font-black text-slate-900">
+                              <td className="p-2.5 text-end font-mono font-black text-slate-900">
                                 {tx.new_balance.toFixed(2)} {settings.currency_symbol}
                               </td>
                             </tr>
@@ -550,19 +556,19 @@ export const CustomersPage: React.FC = () => {
                   /* Purchase Invoices Table */
                   customerSales.length === 0 ? (
                     <div className="py-16 text-center text-xs text-slate-400">
-                      لا توجد فواتير مشتريات مسجلة لهذا العميل
+                      {tr('لا توجد فواتير مشتريات مسجلة لهذا العميل', 'No purchase invoices for this customer')}
                     </div>
                   ) : (
-                    <table className="w-full text-right border-collapse text-xs">
+                    <table className="w-full text-start border-collapse text-xs">
                       <thead className="bg-slate-100 text-slate-600 uppercase font-bold sticky top-0 border-b border-slate-200">
                         <tr>
-                          <th className="p-2.5">رقم الفاتورة</th>
-                          <th className="p-2.5">التاريخ والوقت</th>
-                          <th className="p-2.5">طريقة الدفع</th>
-                          <th className="p-2.5 text-center">إجمالي الفاتورة</th>
-                          <th className="p-2.5 text-center">المدفوع</th>
-                          <th className="p-2.5 text-center">المسجل بالدين</th>
-                          <th className="p-2.5 text-left">معاينة</th>
+                          <th className="p-2.5">{tr('رقم الفاتورة', 'Invoice #')}</th>
+                          <th className="p-2.5">{tr('التاريخ والوقت', 'Date & Time')}</th>
+                          <th className="p-2.5">{tr('طريقة الدفع', 'Payment Method')}</th>
+                          <th className="p-2.5 text-center">{tr('إجمالي الفاتورة', 'Invoice Total')}</th>
+                          <th className="p-2.5 text-center">{tr('المدفوع', 'Paid')}</th>
+                          <th className="p-2.5 text-center">{tr('المسجل بالدين', 'On Credit')}</th>
+                          <th className="p-2.5 text-end">{tr('معاينة', 'Preview')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -570,7 +576,7 @@ export const CustomersPage: React.FC = () => {
                           <tr key={sale.id} className="hover:bg-slate-50/80 transition-colors">
                             <td className="p-2.5 font-mono font-bold text-blue-700">{sale.invoice_number}</td>
                             <td className="p-2.5 font-mono text-slate-500">
-                              {new Date(sale.created_at).toLocaleString('ar-SA')}
+                              {formatDbDateTime(sale.created_at)}
                             </td>
                             <td className="p-2.5">
                               <span
@@ -583,10 +589,10 @@ export const CustomersPage: React.FC = () => {
                                 }`}
                               >
                                 {sale.payment_method === 'CREDIT'
-                                  ? 'آجل (على الحساب)'
+                                  ? tr('آجل (على الحساب)', 'Credit (on account)')
                                   : sale.payment_method === 'CARD'
-                                  ? 'بطاقة مدى'
-                                  : 'نقداً'}
+                                    ? tr('بطاقة مدى', 'Card')
+                                    : tr('نقداً', 'Cash')}
                               </span>
                             </td>
                             <td className="p-2.5 text-center font-mono font-bold text-slate-900">
@@ -598,13 +604,13 @@ export const CustomersPage: React.FC = () => {
                             <td className="p-2.5 text-center font-mono text-rose-700 font-bold">
                               {sale.debt_amount > 0 ? sale.debt_amount.toFixed(2) : '0.00'}
                             </td>
-                            <td className="p-2.5 text-left">
+                            <td className="p-2.5 text-end">
                               <button
                                 onClick={() => handlePreviewInvoice(sale.id)}
                                 className="px-2.5 py-1 bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <Printer className="w-3.5 h-3.5" />
-                                <span>طباعة</span>
+                                <span>{tr('طباعة', 'Print')}</span>
                               </button>
                             </td>
                           </tr>
@@ -621,9 +627,12 @@ export const CustomersPage: React.FC = () => {
                 <UserCheck className="w-8 h-8" />
               </div>
               <div className="max-w-xs">
-                <h4 className="font-bold text-sm text-slate-700">لم يتم اختيار عميل</h4>
+                <h4 className="font-bold text-sm text-slate-700">{tr('لم يتم اختيار عميل', 'No customer selected')}</h4>
                 <p className="text-xs text-slate-400 mt-1">
-                  اختر أحد العملاء من القائمة الجانبية لعرض كشف الحساب والديون المسجلة وسداد الدفعات
+                  {tr(
+                    'اختر أحد العملاء من القائمة الجانبية لعرض كشف الحساب والديون المسجلة وسداد الدفعات',
+                    'Pick a customer from the list to view their statement, recorded debts and payments'
+                  )}
                 </p>
               </div>
             </div>
@@ -646,7 +655,7 @@ export const CustomersPage: React.FC = () => {
             label={t('customer_name')}
             value={formName}
             onChange={(e) => setFormName(e.target.value)}
-            placeholder="مثال: أحمد مصطفى"
+            placeholder={tr('مثال: أحمد مصطفى', 'e.g. Ahmad Mustafa')}
             required
             autoFocus
           />
@@ -655,13 +664,13 @@ export const CustomersPage: React.FC = () => {
             label={t('customer_phone')}
             value={formPhone}
             onChange={(e) => setFormPhone(e.target.value)}
-            placeholder="مثال: 0791234567"
+            placeholder={tr('مثال: 0791234567', 'e.g. 0791234567')}
             required
           />
 
           {isAddModalOpen && (
             <Input
-              label="رصيد دين افتتاحي سابق (اختياري)"
+              label={tr('رصيد دين افتتاحي سابق (اختياري)', 'Opening debt balance (optional)')}
               type="number"
               step="0.01"
               value={formInitialDebt}
@@ -671,10 +680,10 @@ export const CustomersPage: React.FC = () => {
           )}
 
           <Input
-            label="ملاحظات العميل"
+            label={tr('ملاحظات العميل', 'Customer notes')}
             value={formNotes}
             onChange={(e) => setFormNotes(e.target.value)}
-            placeholder="عنوان أو ملاحظة..."
+            placeholder={tr('عنوان أو ملاحظة...', 'Address or note...')}
           />
 
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
@@ -689,7 +698,7 @@ export const CustomersPage: React.FC = () => {
               {t('cancel_btn')}
             </Button>
             <Button variant="primary" type="submit" loading={formSubmitting} className="font-bold">
-              {isEditModalOpen ? 'حفظ التعديلات' : 'إضافة العميل'}
+              {isEditModalOpen ? tr('حفظ التعديلات', 'Save Changes') : tr('إضافة العميل', 'Add Customer')}
             </Button>
           </div>
         </form>
@@ -710,7 +719,7 @@ export const CustomersPage: React.FC = () => {
                 <span className="font-bold text-xs text-slate-900">{selectedCustomer.name}</span>
                 <span className="text-[11px] font-mono text-slate-500 block">{selectedCustomer.phone}</span>
               </div>
-              <div className="text-left">
+              <div className="text-end">
                 <span className="text-[10px] text-slate-500 block">{t('current_debt')}</span>
                 <span className="text-sm font-black font-mono text-rose-700">
                   {selectedCustomer.current_debt_balance.toFixed(2)} {settings.currency_symbol}
@@ -751,7 +760,7 @@ export const CustomersPage: React.FC = () => {
                   onClick={() => setPayAmount(String(selectedCustomer.current_debt_balance))}
                   className="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer"
                 >
-                  سداد كامل المبلغ ({selectedCustomer.current_debt_balance.toFixed(2)})
+                  {tr('سداد كامل المبلغ', 'Pay full amount')} ({selectedCustomer.current_debt_balance.toFixed(2)})
                 </button>
               </div>
               <input
@@ -777,10 +786,10 @@ export const CustomersPage: React.FC = () => {
             </div>
 
             <Input
-              label="ملاحظات السداد (اختياري)"
+              label={tr('ملاحظات السداد (اختياري)', 'Payment notes (optional)')}
               value={payNotes}
               onChange={(e) => setPayNotes(e.target.value)}
-              placeholder="مثال: دفعة نقدية باليد"
+              placeholder={tr('مثال: دفعة نقدية باليد', 'e.g. cash paid in hand')}
             />
 
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
@@ -788,7 +797,7 @@ export const CustomersPage: React.FC = () => {
                 {t('cancel_btn')}
               </Button>
               <Button variant="success" type="submit" loading={formSubmitting} className="font-bold">
-                تأكيد تسجيل السداد
+                {tr('تأكيد تسجيل السداد', 'Confirm Payment')}
               </Button>
             </div>
           </form>

@@ -19,7 +19,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   onClose,
   receiptData,
 }) => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { showToast } = useUiStore();
   const [isPrinting, setIsPrinting] = useState(false);
 
@@ -39,9 +39,9 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
 
       // 2. Trigger dedicated 58mm printable layout for virtual print & Save as PDF
       printThermalReceipt(receiptData);
-      showToast('تم فتح نافذة الطباعة / الحفظ كـ PDF (58mm)', 'success');
+      showToast(tr('تم فتح نافذة الطباعة أو الحفظ كـ PDF (58mm)', 'Print / save as PDF window opened (58mm)'), 'success');
     } catch (err: any) {
-      showToast(err.message || 'فشلت الطباعة', 'warning');
+      showToast(err.message || tr('فشلت الطباعة', 'Printing failed'), 'warning');
     } finally {
       setIsPrinting(false);
     }
@@ -65,7 +65,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             icon={<Printer className="w-5 h-5 text-blue-600" />}
             className="font-bold border-blue-200 hover:bg-blue-50 text-blue-900"
           >
-            طباعة / حفظ PDF
+            {tr('طباعة / حفظ PDF', 'Print / Save PDF')}
           </Button>
 
           <Button

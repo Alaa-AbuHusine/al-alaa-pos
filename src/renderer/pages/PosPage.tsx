@@ -20,7 +20,7 @@ import { ReceiptData } from '../../shared/types/printer.types';
 import { playScanBeep, playErrorBeep } from '../utils/beep';
 
 export const PosPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const {
     addProductToCart,
     clearCart,
@@ -57,19 +57,19 @@ export const PosPage: React.FC = () => {
   const handleDeleteLastItem = useCallback(() => {
     const res = removeLastItem(settings.tax_rate, settings.tax_enabled);
     if (!res.success) {
-      showToast('السلة فارغة', 'warning');
+      showToast(tr('السلة فارغة', 'The cart is empty'), 'warning');
     }
     focusSearchInput();
-  }, [removeLastItem, settings, showToast, focusSearchInput]);
+  }, [removeLastItem, settings, showToast, focusSearchInput, tr]);
 
   const handleOpenReturnModal = useCallback(() => {
     if (items.length === 0) {
-      showToast('السلة فارغة - لا توجد مواد لإرجاعها', 'warning');
+      showToast(tr('السلة فارغة - لا توجد مواد لإرجاعها', 'The cart is empty: there are no items to return'), 'warning');
       focusSearchInput();
       return;
     }
     setIsReturnItemOpen(true);
-  }, [items.length, showToast, focusSearchInput]);
+  }, [items.length, showToast, focusSearchInput, tr]);
 
   // Hardware Barcode Scanner listener
   useBarcodeScanner({
@@ -130,7 +130,7 @@ export const PosPage: React.FC = () => {
     onHoldSale: () => {
       if (items.length > 0) {
         holdCurrentSale();
-        showToast('تم وضع الفاتورة في الانتظار بنجاح', 'info');
+        showToast(tr('تم وضع الفاتورة في الانتظار بنجاح', 'The invoice was put on hold'), 'info');
         focusSearchInput();
       }
     },
@@ -186,7 +186,7 @@ export const PosPage: React.FC = () => {
           onHoldSale={() => {
             if (items.length > 0) {
               holdCurrentSale();
-              showToast('تم وضع الفاتورة في الانتظار بنجاح', 'info');
+              showToast(tr('تم وضع الفاتورة في الانتظار بنجاح', 'The invoice was put on hold'), 'info');
               focusSearchInput();
             } else {
               setIsHeldSalesOpen(true);

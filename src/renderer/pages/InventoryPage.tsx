@@ -1,14 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '../i18n';
+import { formatDbDateTime } from '../../shared/utils/dateTime';
 import { useSettingsStore } from '../stores/settingsStore';
-import { Product, LowStockItem, InventoryTransaction } from '../../shared/types/models.types';
+import { Product, LowStockItem, InventoryTransaction, InventoryTransactionType } from '../../shared/types/models.types';
 import { StatCard } from '../components/common/StatCard';
 import { Button } from '../components/common/Button';
 import { StockAdjustmentModal } from '../components/inventory/StockAdjustmentModal';
 import { Boxes, AlertTriangle, ArrowUpDown, History, Plus, Layers } from 'lucide-react';
 
+const TRANSACTION_TYPE_LABELS: Record<InventoryTransactionType, [string, string]> = {
+  SALE: ['بيع', 'Sale'],
+  SALE_RETURN: ['مرتجع بيع', 'Sale return'],
+  PURCHASE: ['شراء / توريد', 'Purchase'],
+  ADJUSTMENT_IN: ['إضافة للمخزون', 'Stock in'],
+  ADJUSTMENT_OUT: ['خصم / تالف', 'Stock out'],
+  INITIAL: ['رصيد افتتاحي', 'Opening stock'],
+};
+
 export const InventoryPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { settings } = useSettingsStore();
 
   const [activeTab, setActiveTab] = useState<'levels' | 'history'>('levels');
@@ -57,7 +67,9 @@ export const InventoryPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-black text-slate-900">{t('inventory_title')}</h2>
-          <p className="text-xs text-slate-500 mt-0.5">مراقبة مستويات المخزون، تنبيهات النقص، وسجل الحركات</p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {tr('مراقبة مستويات المخزون، تنبيهات النقص، وسجل الحركات', 'Monitor stock levels, low-stock alerts and movement history')}
+          </p>
         </div>
 
         {/* Tab switch */}
@@ -70,7 +82,7 @@ export const InventoryPage: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            مستويات المخزون
+            {tr('مستويات المخزون', 'Stock Levels')}
           </button>
           <button
             onClick={() => setActiveTab('history')}
@@ -80,7 +92,7 @@ export const InventoryPage: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            سجل حركات المخزون (Audit Trail)
+            {tr('سجل حركات المخزون', 'Stock Movements')} (Audit Trail)
           </button>
         </div>
       </div>
@@ -88,25 +100,25 @@ export const InventoryPage: React.FC = () => {
       {/* KPI Cards */}
       <div className="grid grid-cols-3 gap-4">
         <StatCard
-          title="إجمالي عدد القطع بالمخزن"
-          value={`${totalUnits} قطعة`}
-          subtitle="في جميع المنتجات المتتبعة"
+          title={tr('إجمالي عدد القطع بالمخزن', 'Total units in stock')}
+          value={`${totalUnits} ${tr('قطعة', 'pcs')}`}
+          subtitle={tr('في جميع المنتجات المتتبعة', 'Across all tracked products')}
           icon={<Boxes className="w-5 h-5" />}
           variant="blue"
         />
 
         <StatCard
-          title="المنتجات المنخفضة المخزون"
+          title={tr('المنتجات المنخفضة المخزون', 'Low-stock products')}
           value={lowStockItems.length}
-          subtitle="تتطلب إعادة طلب وتوريد"
+          subtitle={tr('تتطلب إعادة طلب وتوريد', 'Need reordering')}
           icon={<AlertTriangle className="w-5 h-5" />}
           variant={lowStockItems.length > 0 ? 'amber' : 'emerald'}
         />
 
         <StatCard
-          title="إجمالي المنتجات المسجلة"
+          title={tr('إجمالي المنتجات المسجلة', 'Registered products')}
           value={products.length}
-          subtitle="أصناف مفعلة بالنظام"
+          subtitle={tr('أصناف مفعلة بالنظام', 'Active items')}
           icon={<Layers className="w-5 h-5" />}
           variant="slate"
         />
@@ -117,16 +129,16 @@ export const InventoryPage: React.FC = () => {
         {activeTab === 'levels' ? (
           /* Stock Levels View */
           <div className="flex-1 overflow-y-auto">
-            <table className="w-full text-right border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-slate-200">
                 <tr>
-                  <th className="px-4 py-3">رمز المنتج (SKU)</th>
+                  <th className="px-4 py-3">{tr('رمز المنتج (SKU)', 'SKU')}</th>
                   <th className="px-4 py-3">{t('col_product')}</th>
-                  <th className="px-4 py-3">الباركود الرئيسي</th>
-                  <th className="px-4 py-3 text-center">{t('stock_qty')} الحالي</th>
+                  <th className="px-4 py-3">{tr('الباركود الرئيسي', 'Primary Barcode')}</th>
+                  <th className="px-4 py-3 text-center">{tr('الكمية الحالية', 'Current Qty')}</th>
                   <th className="px-4 py-3 text-center">{t('low_stock_threshold')}</th>
-                  <th className="px-4 py-3 text-center">حالة المخزون</th>
-                  <th className="px-4 py-3 text-left">إجراءات</th>
+                  <th className="px-4 py-3 text-center">{tr('حالة المخزون', 'Stock Status')}</th>
+                  <th className="px-4 py-3 text-end">{tr('إجراءات', 'Actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
@@ -149,26 +161,26 @@ export const InventoryPage: React.FC = () => {
                       </td>
                       <td className="px-4 py-3 text-center">
                         {p.track_inventory === 0 ? (
-                          <span className="text-xs text-slate-400">غير متتبع</span>
+                          <span className="text-xs text-slate-400">{tr('غير متتبع', 'Not tracked')}</span>
                         ) : isLow ? (
                           <span className="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1 justify-center w-fit mx-auto">
                             <AlertTriangle className="w-3 h-3" />
-                            مخزون منخفض
+                            {tr('مخزون منخفض', 'Low stock')}
                           </span>
                         ) : (
                           <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full w-fit mx-auto block">
-                            متوفر بشكل جيد
+                            {tr('متوفر بشكل جيد', 'In stock')}
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-left">
+                      <td className="px-4 py-3 text-end">
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => handleOpenAdjust(p)}
                           icon={<ArrowUpDown className="w-3.5 h-3.5" />}
                         >
-                          تعديل المخزون
+                          {tr('تعديل المخزون', 'Adjust Stock')}
                         </Button>
                       </td>
                     </tr>
@@ -180,31 +192,31 @@ export const InventoryPage: React.FC = () => {
         ) : (
           /* Inventory Audit Trail View */
           <div className="flex-1 overflow-y-auto">
-            <table className="w-full text-right border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider sticky top-0 border-b border-slate-200">
                 <tr>
-                  <th className="px-4 py-3">التاريخ والوقت</th>
+                  <th className="px-4 py-3">{tr('التاريخ والوقت', 'Date & Time')}</th>
                   <th className="px-4 py-3">{t('col_product')}</th>
                   <th className="px-4 py-3">{t('tx_type')}</th>
                   <th className="px-4 py-3 text-center">{t('tx_qty')}</th>
                   <th className="px-4 py-3 text-center">{t('tx_prev')}</th>
                   <th className="px-4 py-3 text-center">{t('tx_new')}</th>
-                  <th className="px-4 py-3">المستخدم / المسؤول</th>
-                  <th className="px-4 py-3">ملاحظات</th>
+                  <th className="px-4 py-3">{tr('المستخدم / المسؤول', 'User')}</th>
+                  <th className="px-4 py-3">{tr('ملاحظات', 'Notes')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
                 {transactions.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-12 text-center text-slate-400">
-                      لا توجد حركات مسجلة
+                      {tr('لا توجد حركات مسجلة', 'No movements recorded')}
                     </td>
                   </tr>
                 ) : (
                   transactions.map((tx) => (
                     <tr key={tx.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-4 py-3 font-mono text-slate-500">
-                        {new Date(tx.created_at).toLocaleString('ar-SA')}
+                        {formatDbDateTime(tx.created_at)}
                       </td>
                       <td className="px-4 py-3 font-bold text-slate-900">
                         {tx.product_name_ar}
@@ -222,7 +234,9 @@ export const InventoryPage: React.FC = () => {
                               : 'bg-blue-50 text-blue-700 border border-blue-200'
                           }`}
                         >
-                          {tx.transaction_type}
+                          {TRANSACTION_TYPE_LABELS[tx.transaction_type]
+                            ? tr(...TRANSACTION_TYPE_LABELS[tx.transaction_type])
+                            : tx.transaction_type}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-center font-bold font-mono">
@@ -234,7 +248,7 @@ export const InventoryPage: React.FC = () => {
                       </td>
                       <td className="px-4 py-3 text-center font-mono text-slate-500">{tx.previous_quantity}</td>
                       <td className="px-4 py-3 text-center font-mono font-bold text-slate-900">{tx.new_quantity}</td>
-                      <td className="px-4 py-3 text-slate-700">{tx.user_display_name || 'النظام'}</td>
+                      <td className="px-4 py-3 text-slate-700">{tx.user_display_name || tr('النظام', 'System')}</td>
                       <td className="px-4 py-3 text-slate-500">{tx.note || '-'}</td>
                     </tr>
                   ))

@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from '../i18n';
+import { toLocalDateString } from '../../shared/utils/dateTime';
 import { useSettingsStore } from '../stores/settingsStore';
 import { DailyReportSummary, ProductSaleReportItem } from '../../shared/types/models.types';
 import { StatCard } from '../components/common/StatCard';
 import { DollarSign, ShoppingBag, Banknote, CreditCard, Tag, TrendingUp, Calendar } from 'lucide-react';
 
 export const ReportsPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, tr } = useTranslation();
   const { settings } = useSettingsStore();
 
-  const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState<string>(() => toLocalDateString());
   const [dailySummary, setDailySummary] = useState<DailyReportSummary | null>(null);
   const [productSales, setProductSales] = useState<ProductSaleReportItem[]>([]);
   const [valuation, setValuation] = useState<{ totalItems: number; totalCostValue: number; totalRetailValue: number } | null>(null);
@@ -45,12 +46,14 @@ export const ReportsPage: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-black text-slate-900">{t('reports_title')}</h2>
-          <p className="text-xs text-slate-500 mt-0.5">مؤشرات المبيعات اليومية، أداء المنتجات، وتقييم المخزون</p>
+          <p className="text-xs text-slate-500 mt-0.5">
+            {tr('مؤشرات المبيعات اليومية، أداء المنتجات، وتقييم المخزون', 'Daily sales KPIs, product performance and inventory valuation')}
+          </p>
         </div>
 
         <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-2xs">
           <Calendar className="w-4 h-4 text-blue-600" />
-          <span className="text-xs font-bold text-slate-600">تاريخ التقرير:</span>
+          <span className="text-xs font-bold text-slate-600">{tr('تاريخ التقرير:', 'Report date:')}</span>
           <input
             type="date"
             value={date}
@@ -65,15 +68,15 @@ export const ReportsPage: React.FC = () => {
         <StatCard
           title={t('today_sales')}
           value={`${(dailySummary?.totalSales || 0).toFixed(2)} ${settings.currency_symbol}`}
-          subtitle={`صافي الإيراد: ${(dailySummary?.netRevenue || 0).toFixed(2)}`}
+          subtitle={`${tr('صافي الإيراد', 'Net revenue')}: ${(dailySummary?.netRevenue || 0).toFixed(2)}`}
           icon={<DollarSign className="w-5 h-5" />}
           variant="emerald"
         />
 
         <StatCard
           title={t('transactions_count')}
-          value={`${dailySummary?.totalTransactions || 0} عملية`}
-          subtitle={`خصومات: ${(dailySummary?.totalDiscount || 0).toFixed(2)}`}
+          value={`${dailySummary?.totalTransactions || 0} ${tr('عملية', 'transactions')}`}
+          subtitle={`${tr('خصومات', 'Discounts')}: ${(dailySummary?.totalDiscount || 0).toFixed(2)}`}
           icon={<ShoppingBag className="w-5 h-5" />}
           variant="blue"
         />
@@ -81,7 +84,7 @@ export const ReportsPage: React.FC = () => {
         <StatCard
           title={t('cash_sales')}
           value={`${(dailySummary?.cashSales || 0).toFixed(2)} ${settings.currency_symbol}`}
-          subtitle="سداد نقدي مباشر"
+          subtitle={tr('سداد نقدي مباشر', 'Paid in cash')}
           icon={<Banknote className="w-5 h-5" />}
           variant="amber"
         />
@@ -89,7 +92,7 @@ export const ReportsPage: React.FC = () => {
         <StatCard
           title={t('card_sales')}
           value={`${(dailySummary?.cardSales || 0).toFixed(2)} ${settings.currency_symbol}`}
-          subtitle="شبكة وبطاقات ائتمان"
+          subtitle={tr('شبكة وبطاقات ائتمان', 'Card payments')}
           icon={<CreditCard className="w-5 h-5" />}
           variant="purple"
         />
@@ -104,25 +107,27 @@ export const ReportsPage: React.FC = () => {
               <TrendingUp className="w-4 h-4 text-blue-600" />
               <span>{t('top_selling_products')}</span>
             </h3>
-            <span className="text-xs text-slate-400 font-medium">لتاريخ: {date}</span>
+            <span className="text-xs text-slate-400 font-medium">
+              {tr('لتاريخ', 'For')}: {date}
+            </span>
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            <table className="w-full text-right border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead className="bg-slate-50/50 text-xs font-bold text-slate-500 uppercase sticky top-0 border-b border-slate-200">
                 <tr>
-                  <th className="px-4 py-3">رمز المنتج (SKU)</th>
+                  <th className="px-4 py-3">{tr('رمز المنتج (SKU)', 'SKU')}</th>
                   <th className="px-4 py-3">{t('col_product')}</th>
-                  <th className="px-4 py-3 text-center">الكمية المباعة</th>
-                  <th className="px-4 py-3 text-center">الخصومات</th>
-                  <th className="px-4 py-3 text-left">إجمالي الإيراد</th>
+                  <th className="px-4 py-3 text-center">{tr('الكمية المباعة', 'Qty Sold')}</th>
+                  <th className="px-4 py-3 text-center">{tr('الخصومات', 'Discounts')}</th>
+                  <th className="px-4 py-3 text-end">{tr('إجمالي الإيراد', 'Revenue')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
                 {productSales.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="py-12 text-center text-slate-400">
-                      لا توجد مبيعات مسجلة في هذا اليوم
+                      {tr('لا توجد مبيعات مسجلة في هذا اليوم', 'No sales recorded on this day')}
                     </td>
                   </tr>
                 ) : (
@@ -136,7 +141,7 @@ export const ReportsPage: React.FC = () => {
                       <td className="px-4 py-3 text-center font-mono text-xs text-slate-500">
                         {ps.total_discount > 0 ? `-${ps.total_discount.toFixed(2)}` : '0.00'}
                       </td>
-                      <td className="px-4 py-3 text-left font-mono font-black text-sm text-emerald-700">
+                      <td className="px-4 py-3 text-end font-mono font-black text-sm text-emerald-700">
                         {ps.total_revenue.toFixed(2)} {settings.currency_symbol}
                       </td>
                     </tr>
@@ -155,8 +160,8 @@ export const ReportsPage: React.FC = () => {
 
           <div className="flex flex-col gap-3">
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <span className="text-xs text-slate-500 font-medium block">إجمالي عدد القطع المخزنة</span>
-              <span className="text-xl font-black text-slate-900">{valuation?.totalItems || 0} قطعة</span>
+              <span className="text-xs text-slate-500 font-medium block">{tr('إجمالي عدد القطع المخزنة', 'Total units in stock')}</span>
+              <span className="text-xl font-black text-slate-900">{valuation?.totalItems || 0} {tr('قطعة', 'pcs')}</span>
             </div>
 
             <div className="p-4 bg-blue-50/50 rounded-xl border border-blue-100">
@@ -174,7 +179,7 @@ export const ReportsPage: React.FC = () => {
             </div>
 
             <div className="p-4 bg-purple-50/50 rounded-xl border border-purple-100">
-              <span className="text-xs text-purple-700 font-medium block">هامش الربح التقديري المتوقع</span>
+              <span className="text-xs text-purple-700 font-medium block">{tr('هامش الربح التقديري المتوقع', 'Estimated profit margin')}</span>
               <span className="text-xl font-black text-purple-950 font-mono">
                 {(
                   (valuation?.totalRetailValue || 0) - (valuation?.totalCostValue || 0)
