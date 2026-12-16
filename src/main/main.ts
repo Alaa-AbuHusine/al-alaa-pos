@@ -99,6 +99,7 @@ function createWindow(): void {
     title: "Al-Ala'a POS System - Commercial Retail POS",
     autoHideMenuBar: true,
     show: true,
+    icon: path.resolve(__dirname, '../../resources/icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,

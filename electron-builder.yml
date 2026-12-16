@@ -9,6 +9,7 @@ files:
   - dist/**/*
   - dist-electron/**/*
   - package.json
+  - resources/icon.png
   - node_modules/sql.js/**/*
 
 extraResources:
@@ -16,7 +17,8 @@ extraResources:
     to: "sql-wasm.wasm"
 
 win:
-  signAndEditExecutable: false
+  signAndEditExecutable: true
+  icon: resources/icon.ico
   target:
     - target: nsis
       arch:
@@ -35,6 +37,8 @@ nsis:
   createDesktopShortcut: always
   createStartMenuShortcut: true
   shortcutName: "Al-Alaa POS"
+  installerIcon: resources/icon.ico
+  uninstallerIcon: resources/icon.ico
 
 portable:
   artifactName: "Al-Alaa-POS-Portable-${version}.exe"
