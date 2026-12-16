@@ -1,6 +1,6 @@
 {
   "name": "al-alaa-pos",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Offline-first Arabic/English desktop Point of Sale (POS) system built with Electron, React, TypeScript and SQLite",
   "main": "dist-electron/main/main.js",
   "scripts": {
